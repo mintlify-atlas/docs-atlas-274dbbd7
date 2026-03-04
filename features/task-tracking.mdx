@@ -1,0 +1,178 @@
+---
+title: Task Tracking
+description: Drag-and-drop Kanban board with AI-powered task creation and email integration
+---
+
+CodeFire's task tracking system helps you organize work across all your projects with a flexible Kanban board, priority levels, labels, and multiple creation methods.
+
+## Kanban Board
+
+Each project has a dedicated task board with three columns:
+
+- **Todo** — Tasks waiting to be started
+- **In Progress** — Active work
+- **Done** — Completed tasks
+
+<Frame>
+  <img src="/assets/screenshot-02.png" alt="Task board with integrated terminal" />
+</Frame>
+
+### Drag and Drop
+
+Move tasks between columns by dragging task cards. CodeFire automatically:
+- Updates task status
+- Records completion timestamp when moved to Done
+- Clears completion timestamp when moved back to Todo or In Progress
+
+<Tip>
+Use right-click context menu for quick actions: move to another column, launch as Claude session, or delete.
+</Tip>
+
+## Creating Tasks
+
+CodeFire offers multiple ways to create tasks:
+
+### Manual Creation
+
+1. Click **New Task** button in the task board toolbar
+2. Enter title and description
+3. Set priority (None, Low, Medium, High, Critical)
+4. Add labels (Bug, Feature, Enhancement, Docs, Refactor, Test)
+5. Click **Create**
+
+### Email Integration
+
+Connect your Gmail account to automatically extract tasks from emails:
+
+1. Go to **Settings → Gmail**
+2. Enter Google OAuth credentials (Client ID + Secret)
+3. Authorize CodeFire to read emails
+4. CodeFire uses AI to extract actionable tasks from your inbox
+
+<Note>
+Email-derived tasks include the original email content in the description, making it easy to reference later.
+</Note>
+
+### AI-Powered Creation
+
+Your AI agent can create tasks through the MCP server:
+
+```bash
+# Example: Agent creates a task during a session
+"Create a task: Implement user authentication with OAuth2"
+```
+
+The MCP server provides tools for:
+- Creating tasks with title, description, priority, labels
+- Updating task status
+- Adding notes to existing tasks
+- Querying tasks by status or project
+
+## Task Details
+
+Each task stores:
+
+- **Title** and **description**
+- **Status** (todo, in_progress, done)
+- **Priority** (0-4, with color coding)
+- **Labels** (multiple tags for categorization)
+- **Timestamps** (created, completed)
+- **Source** (manual, email, AI-created)
+- **Project** (or global if not tied to a specific project)
+- **Attachments** (file paths for screenshots or related files)
+
+### Priority Levels
+
+- **Critical** (🔴 Red) — Urgent, blocking work
+- **High** (🟠 Orange) — Important, near-term
+- **Medium** (🟡 Yellow) — Standard priority
+- **Low** (🟢 Green) — Nice to have
+- **None** (⚪ Gray) — No priority set
+
+## Global Task Board
+
+The home view includes a global task board that aggregates tasks from all projects:
+
+- See all open work across every project
+- Filter by project using badges on each task
+- Click a project badge to jump to that project's window
+- Drag tasks between columns (works across projects)
+
+<Frame>
+  <img src="/assets/screenshot-01.png" alt="Global task board in home view" />
+</Frame>
+
+## Launching Tasks as Claude Sessions
+
+CodeFire can turn any task into a new Claude Code session:
+
+1. Right-click a task
+2. Select **Launch as Claude Session**
+3. CodeFire opens a new terminal tab and runs:
+   ```bash
+   claude "Task: [title]\n\n[description]"
+   ```
+
+This sends the task context directly to Claude, ensuring the agent starts with full context.
+
+<Tip>
+Tasks with image attachments automatically include file paths in the prompt, so Claude can view screenshots or mockups.
+</Tip>
+
+## Task History
+
+CodeFire maintains full history for each task:
+
+- When it was created and by whom (manual, email, AI)
+- Status changes (todo → in_progress → done)
+- Notes added over time
+- Sessions where the task was referenced
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use priority levels consistently">
+    Establish a team convention for priority levels. For example: Critical = production bugs, High = sprint goals, Medium = backlog, Low = tech debt.
+  </Accordion>
+  
+  <Accordion title="Label tasks by type">
+    Use labels to categorize work: Bug, Feature, Enhancement, Docs, Refactor, Test. This makes filtering and reporting easier.
+  </Accordion>
+  
+  <Accordion title="Keep task descriptions detailed">
+    Add acceptance criteria, edge cases, and design links to task descriptions. Your AI agent can read this context when you launch the task.
+  </Accordion>
+  
+  <Accordion title="Use global tasks for cross-project work">
+    Some tasks span multiple projects (infrastructure, tooling). Create global tasks for these.
+  </Accordion>
+</AccordionGroup>
+
+## MCP Integration
+
+When the CodeFire MCP server is installed, your AI agent can:
+
+- **List tasks**: Query tasks by status, project, or globally
+- **Create tasks**: Add new tasks with full metadata
+- **Update status**: Move tasks between columns programmatically
+- **Add notes**: Append notes to existing tasks
+- **Search tasks**: Find tasks by keyword or label
+
+See the [MCP Setup Guide](/mcp/setup) for installation instructions.
+
+## Related Features
+
+<CardGroup cols={2}>
+  <Card title="Project Management" icon="folder-open" href="/features/project-management">
+    Organize tasks within projects or view globally
+  </Card>
+  <Card title="Session Monitoring" icon="chart-line" href="/features/session-monitoring">
+    Track which sessions referenced specific tasks
+  </Card>
+  <Card title="Notes" icon="note-sticky" href="/features/notes">
+    Document long-term context alongside task details
+  </Card>
+  <Card title="Terminal" icon="terminal" href="/features/terminal">
+    Launch task sessions directly from the task board
+  </Card>
+</CardGroup>

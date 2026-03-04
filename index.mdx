@@ -1,97 +1,146 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "CodeFire"
+mode: "custom"
 ---
 
-## Setting up
+<div className="relative overflow-hidden dark:bg-[#0f1117] bg-white">
+  {/* Hero Section */}
+  <div className="py-20 px-6">
+    <div className="max-w-6xl mx-auto">
+      <div className="text-center">
+        <h1 className="text-5xl md:text-6xl font-bold mb-6 dark:text-white text-gray-900">
+          Persistent memory for AI coding agents
+        </h1>
+        <p className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto dark:text-gray-400 text-gray-600">
+          Your AI coding agent forgets everything between sessions. CodeFire fixes that with auto-discovery, task tracking, session monitoring, and MCP integration.
+        </p>
+        <div className="flex flex-wrap gap-4 justify-center">
+          <a
+            href="/quickstart"
+            className="px-6 py-3 rounded-lg font-semibold transition-colors"
+            style={{ backgroundColor: '#94cb04', color: '#000' }}
+          >
+            Get Started
+          </a>
+          <a
+            href="/mcp/overview"
+            className="px-6 py-3 rounded-lg font-semibold border dark:border-white/30 dark:bg-white/10 border-gray-300 bg-gray-100 dark:text-white text-gray-900 dark:hover:bg-white/20 hover:bg-gray-200 transition-colors"
+          >
+            Explore MCP Server
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 
-Get your documentation site up and running in minutes.
+  {/* Quick Start Section */}
+  <div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+    <h2 className="text-3xl font-semibold mb-4 dark:text-white text-gray-900">Quick start</h2>
+    <p className="text-base mb-8 dark:text-gray-400 text-gray-600">Get CodeFire running with your AI coding agent in minutes</p>
+    
+    <Steps>
+      <Step title="Download CodeFire">
+        Grab the latest release from [GitHub](https://github.com/websitebutlers/codefire-app/releases/latest) and drag it to your Applications folder. Launch the app to initialize the database.
+      </Step>
+      <Step title="Install the MCP server">
+        Click the one-button installer in the app, or run this command for Claude Code:
+        ```bash
+        claude mcp add codefire ~/Library/Application\ Support/CodeFire/bin/CodeFireMCP
+        ```
+      </Step>
+      <Step title="Start coding">
+        Your AI agent now has persistent memory, task tracking, and project intelligence. Open any project directory with your CLI tool and CodeFire will auto-detect it.
+      </Step>
+    </Steps>
+  </div>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+  {/* Core Features Section */}
+  <div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+    <h2 className="text-3xl font-semibold mb-4 dark:text-white text-gray-900">Core features</h2>
+    <p className="text-base mb-8 dark:text-gray-400 text-gray-600">Everything you need to manage AI coding sessions</p>
+    
+    <CardGroup cols={2}>
+      <Card title="Project management" icon="folder-tree" href="/features/project-management">
+        Auto-discovers Claude Code projects and provides a unified dashboard with integrated terminal and tabbed GUI
+      </Card>
+      <Card title="Task tracking" icon="list-check" href="/features/task-tracking">
+        Kanban board with drag-and-drop, priority levels, and AI integration for creating tasks programmatically
+      </Card>
+      <Card title="Session monitoring" icon="chart-line" href="/features/session-monitoring">
+        Real-time mission control for active sessions with token usage, cost tracking, and tool invocation logs
+      </Card>
+      <Card title="Terminal" icon="terminal" href="/features/terminal">
+        Built-in tabbed terminal emulator powered by SwiftTerm, embedded in each project window
+      </Card>
+      <Card title="Git integration" icon="code-branch" href="/features/git-integration">
+        See commits, staged changes, diffs, open PRs, and CI status without leaving the app
+      </Card>
+      <Card title="Notes" icon="note-sticky" href="/features/notes">
+        Per-project and global notes with rich editing, pinning, and search to persist context between sessions
+      </Card>
+    </CardGroup>
+  </div>
 
-## Make it yours
+  {/* MCP Server Section */}
+  <div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+    <h2 className="text-3xl font-semibold mb-4 dark:text-white text-gray-900">MCP server integration</h2>
+    <p className="text-base mb-8 dark:text-gray-400 text-gray-600">Expose your project data to any AI coding tool via the Model Context Protocol</p>
+    
+    <CardGroup cols={3}>
+      <Card title="Projects" icon="diagram-project" href="/api/projects">
+        List and query projects, access codebase profiles and file trees
+      </Card>
+      <Card title="Tasks" icon="tasks" href="/api/tasks">
+        Create, update, and manage tasks programmatically from your AI agent
+      </Card>
+      <Card title="Notes" icon="pen-to-square" href="/api/notes">
+        Read, create, and search notes to maintain context across sessions
+      </Card>
+      <Card title="Browser" icon="globe" href="/api/browser">
+        Navigate, extract content, take screenshots, and interact with web pages
+      </Card>
+      <Card title="Git" icon="git" href="/api/git">
+        Check status, view diffs, stage changes, and commit from your agent
+      </Card>
+      <Card title="Clients" icon="plug" href="/api/clients">
+        Manage AI client connections and monitor active sessions
+      </Card>
+    </CardGroup>
+  </div>
 
-Design a docs site that looks great and empowers your users.
+  {/* Documentation Navigation */}
+  <div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+    <h2 className="text-3xl font-semibold mb-4 dark:text-white text-gray-900">Explore the docs</h2>
+    <p className="text-base mb-8 dark:text-gray-400 text-gray-600">Learn how to integrate CodeFire with your workflow</p>
+    
+    <CardGroup cols={2}>
+      <Card title="Installation guide" icon="download" href="/installation">
+        Detailed installation instructions for macOS with system requirements and troubleshooting
+      </Card>
+      <Card title="CLI integration" icon="code" href="/guides/cli-integration">
+        Set up CodeFire with Claude Code, Gemini CLI, Codex CLI, or OpenCode
+      </Card>
+      <Card title="Gmail integration" icon="envelope" href="/guides/gmail-integration">
+        Auto-create tasks from emails with OAuth setup and sync configuration
+      </Card>
+      <Card title="GitHub setup" icon="github" href="/guides/github-setup">
+        Configure GitHub CLI for PR management, CI status, and commit tracking
+      </Card>
+    </CardGroup>
+  </div>
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
-
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+  {/* Closing CTA */}
+  <div className="mt-20 mb-16 max-w-5xl mx-auto px-6">
+    <div className="rounded-2xl border dark:border-[#27272a] border-gray-200 dark:bg-[#1a1d27] bg-gray-50 p-10 text-center">
+      <h2 className="text-3xl font-semibold mb-4 dark:text-white text-gray-900">Ready to get started?</h2>
+      <p className="text-lg mb-6 dark:text-gray-400 text-gray-600">Download CodeFire and give your AI agent persistent memory</p>
+      <a
+        href="/quickstart"
+        className="inline-block px-6 py-3 rounded-lg font-semibold transition-colors"
+        style={{ backgroundColor: '#94cb04', color: '#000' }}
+      >
+        Get Started
+      </a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,311 @@
+---
+title: "Notes API"
+description: "Create and manage project-level notes for documentation and knowledge capture"
+---
+
+## list_notes
+
+List all project-level notes. These are rich notes (title + content) for capturing project context, decisions, patterns, and reference material.
+
+### Parameters
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+<ParamField path="pinned_only" type="boolean">
+  If `true`, only return pinned notes
+</ParamField>
+
+<ParamField path="global" type="boolean">
+  Set to `true` to list global planner notes instead of project notes
+</ParamField>
+
+### Returns
+
+<ResponseField name="notes" type="array">
+  Array of note objects with ID, title, pinned status, update time, and content preview
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "list_notes",
+    "arguments": {
+      "pinned_only": true
+    }
+  }
+}
+```
+
+**Response:**
+```
+Notes (2):
+  #5 [pinned] Architecture Decisions
+    Updated: Mar 4, 14:30
+    Chose PostgreSQL for database, Next.js for frontend. Using Supabase for auth...
+  #3 [pinned] API Patterns
+    Updated: Mar 3, 09:15
+    All API routes follow REST conventions. Use /api/v1/ prefix...
+```
+
+---
+
+## get_note
+
+Get the full content of a project note by ID.
+
+### Parameters
+
+<ParamField path="note_id" type="integer" required>
+  Note ID
+</ParamField>
+
+### Returns
+
+<ResponseField name="id" type="integer">
+  Note ID
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  Note title
+</ResponseField>
+
+<ResponseField name="content" type="string">
+  Full note content (supports Markdown)
+</ResponseField>
+
+<ResponseField name="pinned" type="boolean">
+  Whether the note is pinned
+</ResponseField>
+
+<ResponseField name="created_at" type="datetime">
+  Creation timestamp
+</ResponseField>
+
+<ResponseField name="updated_at" type="datetime">
+  Last update timestamp
+</ResponseField>
+
+<ResponseField name="session_id" type="string">
+  Claude session ID that created this note (if applicable)
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "get_note",
+    "arguments": {
+      "note_id": 5
+    }
+  }
+}
+```
+
+---
+
+## create_note
+
+Create a new project-level note. Use for capturing architectural decisions, discovered patterns, session learnings, or any context that should persist.
+
+### Parameters
+
+<ParamField path="title" type="string" required>
+  Note title
+</ParamField>
+
+<ParamField path="content" type="string">
+  Note content (supports Markdown)
+</ParamField>
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+<ParamField path="pinned" type="boolean">
+  Pin this note to the top (default: false)
+</ParamField>
+
+<ParamField path="session_id" type="string">
+  Claude session ID that created this note (optional)
+</ParamField>
+
+<ParamField path="global" type="boolean">
+  Set to `true` to create a global planner note
+</ParamField>
+
+### Returns
+
+Confirmation message with the created note ID.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "create_note",
+    "arguments": {
+      "title": "Database Migration Strategy",
+      "content": "## Overview\n\nWe use Prisma for schema management...\n\n## Process\n1. Update schema.prisma\n2. Run `npx prisma migrate dev`",
+      "pinned": true
+    }
+  }
+}
+```
+
+**Response:**
+```
+Created note #8: Database Migration Strategy
+```
+
+---
+
+## update_note
+
+Update a project note's title, content, or pinned status.
+
+### Parameters
+
+<ParamField path="note_id" type="integer" required>
+  Note ID
+</ParamField>
+
+<ParamField path="title" type="string">
+  New title
+</ParamField>
+
+<ParamField path="content" type="string">
+  New content
+</ParamField>
+
+<ParamField path="pinned" type="boolean">
+  Pin/unpin the note
+</ParamField>
+
+### Returns
+
+Confirmation message listing the updated fields.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "update_note",
+    "arguments": {
+      "note_id": 8,
+      "content": "## Overview\n\nWe use Prisma for schema management...\n\n## Process\n1. Update schema.prisma\n2. Run migration\n3. Deploy to staging first",
+      "pinned": true
+    }
+  }
+}
+```
+
+**Response:**
+```
+Updated note #8: content updated, pinned
+```
+
+---
+
+## delete_note
+
+Delete a project note by ID.
+
+### Parameters
+
+<ParamField path="note_id" type="integer" required>
+  Note ID
+</ParamField>
+
+### Returns
+
+Confirmation message.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "tools/call",
+  "params": {
+    "name": "delete_note",
+    "arguments": {
+      "note_id": 7
+    }
+  }
+}
+```
+
+**Response:**
+```
+Deleted note #7
+```
+
+---
+
+## search_notes
+
+Full-text search across all project notes (titles and content).
+
+### Parameters
+
+<ParamField path="query" type="string" required>
+  Search query
+</ParamField>
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+<ParamField path="global" type="boolean">
+  Set to `true` to search global notes instead of project notes
+</ParamField>
+
+### Returns
+
+<ResponseField name="results" type="array">
+  Array of matching notes with ID, title, and content preview
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "name": "search_notes",
+    "arguments": {
+      "query": "database migration"
+    }
+  }
+}
+```
+
+**Response:**
+```
+Search results for 'database migration' (2):
+  #8 [pinned] Database Migration Strategy
+    We use Prisma for schema management... Process: 1. Update schema.prisma 2. Run migration...
+  #12 Rollback Procedure
+    When a migration fails in production, follow these steps...
+```

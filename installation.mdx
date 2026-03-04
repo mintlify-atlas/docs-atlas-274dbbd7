@@ -1,0 +1,381 @@
+---
+title: Installation
+description: Detailed installation instructions, system requirements, and troubleshooting for CodeFire.
+---
+
+## System Requirements
+
+<CardGroup cols={2}>
+  <Card title="Operating System" icon="apple">
+    macOS 14.0 (Sonoma) or later
+  </Card>
+  
+  <Card title="Architecture" icon="microchip">
+    Intel or Apple Silicon (Universal Binary)
+  </Card>
+</CardGroup>
+
+### Required Software
+
+- One or more supported AI coding CLI tools:
+  - [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
+  - [Gemini CLI](https://github.com/google-gemini/gemini-cli)
+  - [Codex CLI](https://github.com/openai/codex)
+  - [OpenCode](https://github.com/sst/opencode)
+
+### Optional Software
+
+- [GitHub CLI](https://cli.github.com/) (`gh`) — For GitHub integration features
+- [OpenRouter API key](https://openrouter.ai/keys) — For AI-powered features (chat, semantic search, image generation)
+
+## Download
+
+Get the latest version of CodeFire from the official GitHub repository:
+
+**[Download CodeFire.app](https://github.com/websitebutlers/codefire-app/releases/latest)**
+
+<Info>
+CodeFire is distributed as a universal macOS app bundle that works on both Intel and Apple Silicon Macs.
+</Info>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Download the App">
+    Download `CodeFire.app` from the [latest GitHub release](https://github.com/websitebutlers/codefire-app/releases/latest).
+  </Step>
+  
+  <Step title="Move to Applications">
+    Drag `CodeFire.app` to your `/Applications` folder.
+    
+    ```bash
+    # Or use the command line:
+    mv ~/Downloads/CodeFire.app /Applications/
+    ```
+  </Step>
+  
+  <Step title="First Launch">
+    Open CodeFire from your Applications folder.
+    
+    <Warning>
+    On first launch, macOS Gatekeeper may block the app because it's not signed with an Apple Developer certificate. To open it:
+    
+    1. Right-click on `CodeFire.app`
+    2. Select **Open**
+    3. Click **Open** in the security dialog
+    
+    Alternatively, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+    </Warning>
+  </Step>
+  
+  <Step title="Verify Installation">
+    On successful launch, CodeFire will:
+    - Create its data directory at `~/Library/Application Support/CodeFire/`
+    - Initialize the SQLite database (`codefire.db`)
+    - Install the MCP server binary to `~/Library/Application Support/CodeFire/bin/CodeFireMCP`
+    - Auto-discover any existing projects in `~/.claude/projects/`
+  </Step>
+</Steps>
+
+## MCP Server Installation
+
+The MCP server enables your AI coding agent to interact with CodeFire's project data, tasks, and notes.
+
+### One-Click Installation (Recommended)
+
+<Steps>
+  <Step title="Open Settings">
+    In CodeFire, press `Cmd + ,` or go to **CodeFire → Settings**.
+  </Step>
+  
+  <Step title="Navigate to MCP Tab">
+    Click on the **MCP Server** tab.
+  </Step>
+  
+  <Step title="Select Your CLI Tool">
+    Click the install button for your AI coding tool (Claude Code, Gemini CLI, Codex CLI, or OpenCode).
+    
+    CodeFire will automatically configure the MCP server for that tool.
+  </Step>
+</Steps>
+
+### Manual Installation
+
+If you prefer manual configuration or the one-click installer doesn't work, follow these instructions:
+
+<Accordion title="Claude Code">
+  Run this command in your terminal:
+  
+  ```bash
+  claude mcp add codefire ~/Library/Application\ Support/CodeFire/bin/CodeFireMCP
+  ```
+  
+  To verify the installation:
+  
+  ```bash
+  claude mcp list
+  ```
+  
+  You should see `codefire` in the list of installed MCP servers.
+</Accordion>
+
+<Accordion title="Gemini CLI">
+  Edit or create `~/.gemini/settings.json` and add:
+  
+  ```json
+  {
+    "mcpServers": {
+      "codefire": {
+        "command": "~/Library/Application Support/CodeFire/bin/CodeFireMCP",
+        "args": []
+      }
+    }
+  }
+  ```
+  
+  <Note>
+  If you already have other MCP servers configured, add the `codefire` entry to the existing `mcpServers` object.
+  </Note>
+</Accordion>
+
+<Accordion title="Codex CLI">
+  Edit or create `~/.codex/config.toml` and add:
+  
+  ```toml
+  [mcp_servers.codefire]
+  command = "~/Library/Application Support/CodeFire/bin/CodeFireMCP"
+  args = []
+  ```
+</Accordion>
+
+<Accordion title="OpenCode">
+  Edit or create `~/.opencode/config.json` and add:
+  
+  ```json
+  {
+    "mcpServers": {
+      "codefire": {
+        "command": "~/Library/Application Support/CodeFire/bin/CodeFireMCP",
+        "args": []
+      }
+    }
+  }
+  ```
+  
+  <Note>
+  If you already have other MCP servers configured, add the `codefire` entry to the existing `mcpServers` object.
+  </Note>
+</Accordion>
+
+## Optional Integrations
+
+### OpenRouter API Key
+
+Required for AI-powered features (chat, semantic search, image generation):
+
+<Steps>
+  <Step title="Get an API Key">
+    Visit [OpenRouter](https://openrouter.ai/keys) and create an account if you don't have one.
+    
+    Generate a new API key.
+  </Step>
+  
+  <Step title="Add to CodeFire">
+    1. Open CodeFire Settings (`Cmd + ,`)
+    2. Navigate to the **CodeFire Engine** tab
+    3. Paste your API key in the field
+    4. Click **Save**
+  </Step>
+</Steps>
+
+### GitHub CLI Setup
+
+Enables GitHub integration (PRs, issues, CI status, commits):
+
+```bash
+# Install GitHub CLI
+brew install gh
+
+# Authenticate
+gh auth login
+```
+
+Once installed and authenticated, CodeFire will automatically detect `gh` and enable GitHub features.
+
+### Gmail OAuth Setup
+
+Enables email-to-task sync and Gmail integration:
+
+<Steps>
+  <Step title="Create OAuth Credentials">
+    1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+    2. Create a new project or select an existing one
+    3. Navigate to **APIs & Services → Credentials**
+    4. Click **Create Credentials → OAuth 2.0 Client ID**
+    5. Configure the OAuth consent screen if prompted
+    6. Select **Desktop app** as the application type
+    7. Copy the **Client ID** and **Client Secret**
+  </Step>
+  
+  <Step title="Configure in CodeFire">
+    1. Open CodeFire Settings (`Cmd + ,`)
+    2. Navigate to the **Gmail** tab
+    3. Paste your Client ID and Client Secret
+    4. Click **Authenticate**
+    5. Follow the OAuth flow in your browser
+  </Step>
+</Steps>
+
+## Building from Source
+
+If you prefer to build CodeFire yourself:
+
+```bash
+# Clone the repository
+git clone https://github.com/websitebutlers/codefire-app.git
+cd codefire-app
+
+# Build and package
+bash scripts/package-app.sh
+
+# Copy to Applications
+cp -r build/CodeFire.app /Applications/
+```
+
+<Info>
+CodeFire uses Swift Package Manager exclusively. No Xcode project is required, though you can open `Package.swift` in Xcode if preferred.
+</Info>
+
+## Troubleshooting
+
+<Accordion title="App won't open - Security warning">
+  **Symptom:** macOS blocks CodeFire from opening with a security warning.
+  
+  **Solution:**
+  1. Right-click on `CodeFire.app` in Applications
+  2. Select **Open**
+  3. Click **Open** in the dialog
+  
+  Or use System Settings:
+  1. Go to **System Settings → Privacy & Security**
+  2. Scroll to the **Security** section
+  3. Click **Open Anyway** next to the CodeFire warning
+</Accordion>
+
+<Accordion title="MCP server not connecting">
+  **Symptom:** AI agent doesn't see CodeFire tools or can't list tasks.
+  
+  **Solution:**
+  1. Verify the MCP server binary exists:
+     ```bash
+     ls -l ~/Library/Application\ Support/CodeFire/bin/CodeFireMCP
+     ```
+  
+  2. Check file permissions:
+     ```bash
+     chmod +x ~/Library/Application\ Support/CodeFire/bin/CodeFireMCP
+     ```
+  
+  3. Test the MCP server manually:
+     ```bash
+     ~/Library/Application\ Support/CodeFire/bin/CodeFireMCP
+     ```
+     Press `Ctrl+D` to exit.
+  
+  4. Restart your AI CLI tool after configuration changes.
+</Accordion>
+
+<Accordion title="Projects not auto-discovered">
+  **Symptom:** CodeFire doesn't show your Claude Code projects.
+  
+  **Solution:**
+  1. Verify your projects exist in `~/.claude/projects/`:
+     ```bash
+     ls ~/.claude/projects/
+     ```
+  
+  2. Click the **Refresh** button in CodeFire's sidebar
+  
+  3. Manually add a project using the **+** button
+</Accordion>
+
+<Accordion title="Database corruption or errors">
+  **Symptom:** CodeFire crashes on launch or shows database errors.
+  
+  **Solution:**
+  1. Backup your data:
+     ```bash
+     cp ~/Library/Application\ Support/CodeFire/codefire.db ~/Desktop/codefire-backup.db
+     ```
+  
+  2. Reset the database:
+     ```bash
+     rm ~/Library/Application\ Support/CodeFire/codefire.db
+     ```
+  
+  3. Relaunch CodeFire (it will create a fresh database)
+</Accordion>
+
+<Accordion title="AI features not working">
+  **Symptom:** Chat, semantic search, or image generation fail.
+  
+  **Solution:**
+  1. Verify you've added an OpenRouter API key in **Settings → CodeFire Engine**
+  2. Check your OpenRouter account has credits/balance
+  3. Test the API key:
+     ```bash
+     curl https://openrouter.ai/api/v1/models \
+       -H "Authorization: Bearer YOUR_API_KEY"
+     ```
+</Accordion>
+
+<Accordion title="Terminal not working">
+  **Symptom:** Built-in terminal shows errors or won't launch shells.
+  
+  **Solution:**
+  1. Grant Terminal permissions in **System Settings → Privacy & Security → Full Disk Access**
+  2. Add CodeFire to the list if not already present
+  3. Restart CodeFire
+</Accordion>
+
+## Data Locations
+
+CodeFire stores data in standard macOS locations:
+
+| Path | Contents |
+|------|----------|
+| `~/Library/Application Support/CodeFire/` | Main data directory |
+| `~/Library/Application Support/CodeFire/codefire.db` | SQLite database (tasks, notes, sessions) |
+| `~/Library/Application Support/CodeFire/bin/CodeFireMCP` | MCP server binary |
+| `~/.claude/projects/` | Auto-discovered Claude Code projects |
+
+## Uninstallation
+
+To completely remove CodeFire:
+
+```bash
+# Remove the app
+rm -rf /Applications/CodeFire.app
+
+# Remove data directory
+rm -rf ~/Library/Application\ Support/CodeFire
+
+# Remove MCP configuration (Claude Code example)
+claude mcp remove codefire
+```
+
+<Warning>
+Removing `~/Library/Application Support/CodeFire/` will delete all tasks, notes, and session history.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running in minutes
+  </Card>
+  
+  <Card title="Features Guide" icon="book" href="/features">
+    Explore all CodeFire capabilities
+  </Card>
+</CardGroup>

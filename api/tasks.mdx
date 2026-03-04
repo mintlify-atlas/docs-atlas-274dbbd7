@@ -1,0 +1,315 @@
+---
+title: "Tasks API"
+description: "Create and manage project tasks and task notes"
+---
+
+## list_tasks
+
+List tasks for a project. Returns task ID, title, status, priority, and description.
+
+### Parameters
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+<ParamField path="status" type="string">
+  Filter by status: `todo`, `in_progress`, or `done`. Omit to return all tasks.
+</ParamField>
+
+<ParamField path="global" type="boolean">
+  Set to `true` to list global planner tasks instead of project tasks
+</ParamField>
+
+### Returns
+
+<ResponseField name="tasks" type="array">
+  Array of task objects with ID, status, priority, title, and description preview
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "list_tasks",
+    "arguments": {
+      "status": "in_progress"
+    }
+  }
+}
+```
+
+**Response:**
+```
+Tasks (2):
+  #42 [in_progress] (high) Implement user authentication [feature]
+    Add OAuth2 support for Google and GitHub login...
+  #38 [in_progress] (medium) Fix navigation bug [bug]
+    Navigation breaks when user clicks back button...
+```
+
+---
+
+## get_task
+
+Get full details of a task by ID, including notes and attachments.
+
+### Parameters
+
+<ParamField path="task_id" type="integer" required>
+  Task ID
+</ParamField>
+
+### Returns
+
+<ResponseField name="id" type="integer">
+  Task ID
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  Task title
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Task status: `todo`, `in_progress`, or `done`
+</ResponseField>
+
+<ResponseField name="priority" type="integer">
+  Priority level (0=none, 1=low, 2=medium, 3=high, 4=urgent)
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Full task description
+</ResponseField>
+
+<ResponseField name="labels" type="array">
+  Array of label strings
+</ResponseField>
+
+<ResponseField name="notes" type="array">
+  Array of task notes with timestamps
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "get_task",
+    "arguments": {
+      "task_id": 42
+    }
+  }
+}
+```
+
+---
+
+## create_task
+
+Create a new task in a project.
+
+### Parameters
+
+<ParamField path="title" type="string" required>
+  Task title
+</ParamField>
+
+<ParamField path="description" type="string">
+  Task description (optional)
+</ParamField>
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+<ParamField path="priority" type="integer">
+  Priority: 0=none, 1=low, 2=medium, 3=high, 4=urgent (default: 0)
+</ParamField>
+
+<ParamField path="labels" type="array">
+  Array of label strings (e.g. "bug", "feature", "refactor")
+</ParamField>
+
+<ParamField path="global" type="boolean">
+  Set to `true` to create a global planner task (visible on home board)
+</ParamField>
+
+### Returns
+
+Confirmation message with the created task ID.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "create_task",
+    "arguments": {
+      "title": "Add dark mode support",
+      "description": "Implement dark mode theme with user preference toggle",
+      "priority": 3,
+      "labels": ["feature", "ui"]
+    }
+  }
+}
+```
+
+**Response:**
+```
+Created task #45: Add dark mode support
+```
+
+---
+
+## update_task
+
+Update a task's fields (status, priority, title, description, labels).
+
+### Parameters
+
+<ParamField path="task_id" type="integer" required>
+  Task ID
+</ParamField>
+
+<ParamField path="status" type="string">
+  New status: `todo`, `in_progress`, or `done`
+</ParamField>
+
+<ParamField path="priority" type="integer">
+  New priority (0-4)
+</ParamField>
+
+<ParamField path="title" type="string">
+  New title
+</ParamField>
+
+<ParamField path="description" type="string">
+  New description
+</ParamField>
+
+<ParamField path="labels" type="array">
+  New labels array (replaces existing labels)
+</ParamField>
+
+### Returns
+
+Confirmation message listing the updated fields.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "update_task",
+    "arguments": {
+      "task_id": 42,
+      "status": "done"
+    }
+  }
+}
+```
+
+**Response:**
+```
+Updated task #42: status → done
+```
+
+---
+
+## add_task_note
+
+Add a note/comment to a task. Use this to log progress, decisions, or context.
+
+### Parameters
+
+<ParamField path="task_id" type="integer" required>
+  Task ID
+</ParamField>
+
+<ParamField path="content" type="string" required>
+  Note content
+</ParamField>
+
+<ParamField path="session_id" type="string">
+  Claude session ID (auto-detected if omitted)
+</ParamField>
+
+### Returns
+
+Confirmation message.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "tools/call",
+  "params": {
+    "name": "add_task_note",
+    "arguments": {
+      "task_id": 42,
+      "content": "Implemented OAuth2 flow, testing with Google provider"
+    }
+  }
+}
+```
+
+**Response:**
+```
+Added note to task #42
+```
+
+---
+
+## list_task_notes
+
+List all notes for a task.
+
+### Parameters
+
+<ParamField path="task_id" type="integer" required>
+  Task ID
+</ParamField>
+
+### Returns
+
+Formatted list of notes with timestamps and source information.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "name": "list_task_notes",
+    "arguments": {
+      "task_id": 42
+    }
+  }
+}
+```
+
+**Response:**
+```
+Notes for task #42 (3):
+  [Mar 4, 10:30] (claude) Started implementing OAuth2 flow
+  [Mar 4, 11:45] (claude) Implemented OAuth2 flow, testing with Google provider
+  [Mar 4, 14:20] (user) Approved for production
+```

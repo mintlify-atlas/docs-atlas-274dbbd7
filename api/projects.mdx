@@ -1,0 +1,106 @@
+---
+title: "Projects API"
+description: "Access and manage CodeFire projects"
+---
+
+## get_current_project
+
+Get the auto-detected project for this session based on the working directory. Call this first to confirm which project you're working with.
+
+### Parameters
+
+No parameters required.
+
+### Returns
+
+<ResponseField name="project_id" type="string">
+  The unique identifier for the current project
+</ResponseField>
+
+<ResponseField name="project_name" type="string">
+  The display name of the project
+</ResponseField>
+
+<ResponseField name="working_directory" type="string">
+  The current working directory path
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_current_project",
+    "arguments": {}
+  }
+}
+```
+
+**Response:**
+```
+Current project: MyApp
+Project ID: abc123
+Working directory: /Users/dev/projects/myapp
+
+You can omit project_id from tool calls — it will default to this project.
+```
+
+---
+
+## list_projects
+
+List all projects tracked by CodeFire.
+
+### Parameters
+
+No parameters required.
+
+### Returns
+
+Returns a formatted list of all projects with their IDs, names, and paths.
+
+<ResponseField name="projects" type="array">
+  Array of project objects
+  <ResponseField name="id" type="string">
+    Project unique identifier
+  </ResponseField>
+  <ResponseField name="name" type="string">
+    Project name
+  </ResponseField>
+  <ResponseField name="path" type="string">
+    Absolute path to the project directory
+  </ResponseField>
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "list_projects",
+    "arguments": {}
+  }
+}
+```
+
+**Response:**
+```
+Projects (3):
+  [abc123] MyApp — /Users/dev/projects/myapp
+  [def456] WebService — /Users/dev/projects/webservice
+  [ghi789] MobileApp — /Users/dev/projects/mobileapp
+```
+
+---
+
+## Notes
+
+- Most tools that require a `project_id` parameter will auto-detect the current project from the working directory
+- If auto-detection fails, you can explicitly pass `project_id` from the `list_projects` output
+- Projects are created and managed through the CodeFire GUI application

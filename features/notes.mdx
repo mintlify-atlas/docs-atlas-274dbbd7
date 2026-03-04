@@ -1,0 +1,175 @@
+---
+title: Notes
+description: Per-project and global notes with rich editor, pinning, and search
+---
+
+CodeFire's notes feature helps you persist context, document decisions, and capture knowledge that outlasts any single coding session.
+
+## Per-Project Notes
+
+Each project has its own notes panel:
+
+- **Project-specific context** — Architecture decisions, API keys, deployment steps
+- **Session continuity** — Document what you learned so the AI remembers next time
+- **Searchable** — Find notes by keyword across all projects
+
+<Frame>
+  <img src="/assets/screenshot-04.png" alt="Project notes with pinning and search" />
+</Frame>
+
+### Creating Notes
+
+1. Open the **Notes** tab in the project window
+2. Click **New Note**
+3. Enter a title
+4. Write content in the editor (supports plain text and markdown-style formatting)
+5. Click **Save**
+
+### Editing Notes
+
+Click a note in the list to open it in the editor. Make changes and click **Save** to persist them.
+
+### Deleting Notes
+
+Click the **trash** icon in the note editor toolbar. Deleted notes are removed permanently (no undo).
+
+<Warning>
+Deleted notes cannot be recovered. Consider backing up important notes outside of CodeFire.
+</Warning>
+
+## Pinning Notes
+
+Pin important notes to keep them at the top of the list:
+
+1. Open a note
+2. Click the **pin** icon in the toolbar
+3. The note moves to the top and displays a pin badge
+
+Pinned notes stay at the top even when you create new notes.
+
+<Tip>
+Use pinned notes for:
+- API keys and credentials (store securely!)
+- Quick reference links (docs, dashboards)
+- Current sprint goals or project roadmap
+</Tip>
+
+## Global Notes
+
+In addition to per-project notes, CodeFire supports **global notes** that span all projects:
+
+- Accessible from the home view
+- Useful for cross-project knowledge (team conventions, infrastructure notes)
+- Searchable alongside project-specific notes
+
+Create global notes the same way as project notes, but from the home view instead of a project window.
+
+## Rich Editor
+
+The note editor supports:
+
+- **Monospace font** — Great for code snippets
+- **Scrollback** — Notes can be arbitrarily long
+- **Auto-save** — Click Save or use Cmd+S
+- **Markdown-style formatting** — Use `#` for headings, `*` for lists, etc. (displayed as plain text, but you can use it for structure)
+
+<Note>
+CodeFire's editor currently displays plain text. Markdown rendering is planned for a future release.
+</Note>
+
+## Search Notes
+
+Use the search bar in the Notes tab to filter by keyword:
+
+- Searches **titles** and **content**
+- Case-insensitive
+- Instant filtering as you type
+
+## MCP Integration
+
+When the CodeFire MCP server is installed, your AI agent can:
+
+- **Read notes** — Query notes by project or globally
+- **Search notes** — Find notes by keyword
+- **Create notes** — Add new notes programmatically
+- **Update notes** — Append content to existing notes
+
+This creates a powerful feedback loop:
+
+1. You document context in notes
+2. The AI reads those notes when starting a session
+3. The AI can update notes with new learnings
+
+### Example: Agent Reading Notes
+
+```bash
+# User prompt:
+"What are the deployment steps for this project?"
+
+# Agent uses MCP to read notes:
+read_project_notes(project_id="abc123", query="deployment")
+
+# Returns notes containing deployment instructions
+# Agent responds with the documented steps
+```
+
+See the [MCP Setup Guide](/mcp/setup) for installation instructions.
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Document architecture decisions">
+    When you make a significant technical decision (e.g., "Use PostgreSQL instead of MongoDB"), create a note explaining why. Future sessions benefit from this context.
+  </Accordion>
+  
+  <Accordion title="Keep API keys in notes (but encrypt them)">
+    Store API keys, tokens, and credentials in notes for easy access. Use a password manager or encryption tool for sensitive values.
+  </Accordion>
+  
+  <Accordion title="Use notes as a knowledge base">
+    Treat notes like a wiki for your project. Document setup steps, common commands, edge cases, and gotchas.
+  </Accordion>
+  
+  <Accordion title="Pin frequently-used notes">
+    Pin notes you reference often (e.g., environment variables, test credentials, deployment checklist).
+  </Accordion>
+  
+  <Accordion title="Let the AI update notes">
+    Enable the MCP server and allow the AI to append learnings to notes. This creates a living knowledge base that grows with each session.
+  </Accordion>
+</AccordionGroup>
+
+## Note Metadata
+
+Each note stores:
+
+- **Title** — Short, descriptive name
+- **Content** — Free-form text (supports markdown syntax)
+- **Pinned** — Boolean flag (pinned notes appear first)
+- **Created** — Timestamp
+- **Updated** — Last modification timestamp
+- **Project ID** — Links note to a specific project (or global if null)
+
+## Export Notes
+
+Notes are stored in SQLite (`~/Library/Application Support/CodeFire/codefire.db`). Query directly for export:
+
+```sql
+SELECT title, content, createdAt, projectId FROM notes;
+```
+
+Or use a tool like [DB Browser for SQLite](https://sqlitebrowser.org/) to export to CSV, JSON, or other formats.
+
+## Related Features
+
+<CardGroup cols={2}>
+  <Card title="Project Management" icon="folder-open" href="/features/project-management">
+    Each project has its own notes panel
+  </Card>
+  <Card title="Task Tracking" icon="list-check" href="/features/task-tracking">
+    Link notes to specific tasks for context
+  </Card>
+  <Card title="Session Monitoring" icon="chart-line" href="/features/session-monitoring">
+    Reference notes during sessions for context
+  </Card>
+</CardGroup>

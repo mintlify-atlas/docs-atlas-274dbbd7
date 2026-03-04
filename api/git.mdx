@@ -1,0 +1,360 @@
+---
+title: "Git API"
+description: "Access git repository information and perform git operations"
+---
+
+## git_status
+
+Get git status for the current project. Returns current branch, staged files, unstaged changes, and untracked files.
+
+### Parameters
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+### Returns
+
+Returns a JSON object with git status information.
+
+<ResponseField name="branch" type="string">
+  Current branch name
+</ResponseField>
+
+<ResponseField name="staged" type="array">
+  Array of staged files with status and path
+</ResponseField>
+
+<ResponseField name="unstaged" type="array">
+  Array of unstaged changes with status and path
+</ResponseField>
+
+<ResponseField name="untracked" type="array">
+  Array of untracked files with status and path
+</ResponseField>
+
+<ResponseField name="staged_count" type="integer">
+  Number of staged files
+</ResponseField>
+
+<ResponseField name="unstaged_count" type="integer">
+  Number of unstaged changes
+</ResponseField>
+
+<ResponseField name="untracked_count" type="integer">
+  Number of untracked files
+</ResponseField>
+
+<ResponseField name="clean" type="boolean">
+  True if working directory is clean
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "git_status",
+    "arguments": {}
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "branch": "main",
+  "staged": [
+    {"status": "M", "path": "src/App.tsx"},
+    {"status": "A", "path": "src/components/Button.tsx"}
+  ],
+  "unstaged": [
+    {"status": "M", "path": "README.md"}
+  ],
+  "untracked": [
+    {"status": "?", "path": "temp.log"}
+  ],
+  "staged_count": 2,
+  "unstaged_count": 1,
+  "untracked_count": 1,
+  "clean": false
+}
+```
+
+---
+
+## git_diff
+
+Get git diff output. Shows unstaged changes by default, or staged changes with `staged=true`.
+
+### Parameters
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+<ParamField path="file_path" type="string">
+  Specific file to diff (relative to project root)
+</ParamField>
+
+<ParamField path="staged" type="boolean">
+  Show staged changes instead of unstaged (default: false)
+</ParamField>
+
+### Returns
+
+Returns the git diff output as text, or a message if no changes are found.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "git_diff",
+    "arguments": {
+      "file_path": "src/App.tsx",
+      "staged": true
+    }
+  }
+}
+```
+
+**Response:**
+```diff
+diff --git a/src/App.tsx b/src/App.tsx
+index 1234567..abcdefg 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -10,7 +10,7 @@ function App() {
+   return (
+     <div className="App">
+-      <h1>Hello World</h1>
++      <h1>Hello CodeFire</h1>
+     </div>
+   );
+ }
+```
+
+---
+
+## git_log
+
+Get recent git commit history. Returns commit hash, message, author, and relative date.
+
+### Parameters
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+<ParamField path="count" type="integer">
+  Number of commits to show (default: 15, max: 50)
+</ParamField>
+
+<ParamField path="file_path" type="string">
+  Show only commits affecting this file
+</ParamField>
+
+### Returns
+
+Returns a JSON object with an array of commits.
+
+<ResponseField name="commits" type="array">
+  Array of commit objects
+  <ResponseField name="sha" type="string">
+    Full commit hash
+  </ResponseField>
+  <ResponseField name="short_sha" type="string">
+    Abbreviated commit hash
+  </ResponseField>
+  <ResponseField name="message" type="string">
+    Commit message
+  </ResponseField>
+  <ResponseField name="author" type="string">
+    Commit author name
+  </ResponseField>
+  <ResponseField name="date" type="string">
+    Relative date (e.g. "2 hours ago")
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="count" type="integer">
+  Number of commits returned
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "git_log",
+    "arguments": {
+      "count": 5
+    }
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "commits": [
+    {
+      "sha": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0",
+      "short_sha": "a1b2c3d",
+      "message": "Add dark mode support",
+      "author": "Jane Developer",
+      "date": "2 hours ago"
+    },
+    {
+      "sha": "b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0a1",
+      "short_sha": "b2c3d4e",
+      "message": "Fix navigation bug",
+      "author": "John Developer",
+      "date": "1 day ago"
+    }
+  ],
+  "count": 2
+}
+```
+
+---
+
+## git_stage
+
+Stage files for commit. Stage a specific file or all changes.
+
+### Parameters
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+<ParamField path="file_path" type="string">
+  File to stage (relative to project root). Omit to stage all changes.
+</ParamField>
+
+### Returns
+
+Confirmation message indicating what was staged.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "git_stage",
+    "arguments": {
+      "file_path": "src/App.tsx"
+    }
+  }
+}
+```
+
+**Response:**
+```
+Staged: src/App.tsx
+```
+
+---
+
+## git_unstage
+
+Unstage files from the staging area. Unstage a specific file or all staged changes.
+
+### Parameters
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+<ParamField path="file_path" type="string">
+  File to unstage (relative to project root). Omit to unstage all.
+</ParamField>
+
+### Returns
+
+Confirmation message indicating what was unstaged.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "tools/call",
+  "params": {
+    "name": "git_unstage",
+    "arguments": {}
+  }
+}
+```
+
+**Response:**
+```
+Unstaged: all staged changes
+```
+
+---
+
+## git_commit
+
+Create a git commit with the currently staged changes.
+
+### Parameters
+
+<ParamField path="message" type="string" required>
+  Commit message
+</ParamField>
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected from working directory if omitted)
+</ParamField>
+
+### Returns
+
+Git commit output or confirmation message.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "name": "git_commit",
+    "arguments": {
+      "message": "Add dark mode support with user preference toggle"
+    }
+  }
+}
+```
+
+**Response:**
+```
+[main a1b2c3d] Add dark mode support with user preference toggle
+ 2 files changed, 45 insertions(+), 3 deletions(-)
+ create mode 100644 src/components/ThemeToggle.tsx
+```
+
+---
+
+## Notes
+
+- All git operations run directly against the project's git repository
+- The `project_id` parameter is auto-detected from the working directory for most commands
+- Git must be installed and the project must be a git repository
+- Git operations do not require CodeFire GUI to be running

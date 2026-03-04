@@ -1,0 +1,118 @@
+---
+title: "Clients API"
+description: "Manage clients for project organization and grouping"
+---
+
+## Overview
+
+Clients are used to group and organize projects in the CodeFire sidebar. Each client can have a custom name and color.
+
+---
+
+## list_clients
+
+List all clients with their IDs, names, and colors.
+
+### Parameters
+
+No parameters required.
+
+### Returns
+
+<ResponseField name="clients" type="array">
+  Array of client objects
+  <ResponseField name="id" type="string">
+    Client unique identifier (UUID)
+  </ResponseField>
+  <ResponseField name="name" type="string">
+    Client name
+  </ResponseField>
+  <ResponseField name="color" type="string">
+    Hex color code (e.g. "#3B82F6")
+  </ResponseField>
+  <ResponseField name="sort_order" type="integer">
+    Sort order for display
+  </ResponseField>
+  <ResponseField name="created_at" type="datetime">
+    Creation timestamp
+  </ResponseField>
+</ResponseField>
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "list_clients",
+    "arguments": {}
+  }
+}
+```
+
+**Response:**
+```
+Clients (3):
+  [abc-123-def] Acme Corporation (color: #3B82F6)
+  [ghi-456-jkl] Startup Inc (color: #10B981)
+  [mno-789-pqr] Personal Projects (color: #F59E0B)
+```
+
+---
+
+## create_client
+
+Create a new client for grouping projects.
+
+### Parameters
+
+<ParamField path="name" type="string" required>
+  Client name
+</ParamField>
+
+<ParamField path="color" type="string">
+  Hex color code (e.g. "#3B82F6"). Optional, defaults to blue.
+</ParamField>
+
+### Returns
+
+Confirmation message with the created client name and ID.
+
+### Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "create_client",
+    "arguments": {
+      "name": "Enterprise Client",
+      "color": "#8B5CF6"
+    }
+  }
+}
+```
+
+**Response:**
+```
+Created client 'Enterprise Client' with ID stu-012-vwx
+```
+
+---
+
+## Notes
+
+- Clients are created with an auto-generated UUID as their ID
+- The `sort_order` is automatically assigned based on the number of existing clients
+- Client colors should be valid hex color codes (e.g. "#FF5733")
+- Clients can be managed through the CodeFire GUI for more advanced operations like reordering and deletion
+
+---
+
+## Related Tools
+
+Once you have clients set up, you can associate projects with clients through the CodeFire GUI. Use the [Projects API](/api/projects) to list and work with projects.

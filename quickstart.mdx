@@ -1,80 +1,163 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get CodeFire up and running in minutes with this step-by-step guide.
 ---
 
-## Get started in three steps
+This guide will help you go from zero to a working CodeFire setup with persistent memory for your AI coding agent.
 
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+<Steps>
+  <Step title="Download and Install">
+    Download `CodeFire.app` from [GitHub Releases](https://github.com/websitebutlers/codefire-app/releases/latest) and drag it to your Applications folder.
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    <Note>
+    On first launch, macOS may show a security warning. Right-click the app and select "Open" to bypass Gatekeeper.
+    </Note>
+  </Step>
+  
+  <Step title="Connect Your AI CLI Tool">
+    Configure the MCP server for your preferred AI coding tool. You can use the one-click installer in the app, or configure manually:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    <Accordion title="Claude Code">
+      Run this command in your terminal:
+      
+      ```bash
+      claude mcp add codefire ~/Library/Application\ Support/CodeFire/bin/CodeFireMCP
+      ```
+    </Accordion>
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
+    <Accordion title="Gemini CLI">
+      Add this to `~/.gemini/settings.json`:
+      
+      ```json
+      {
+        "mcpServers": {
+          "codefire": {
+            "command": "~/Library/Application Support/CodeFire/bin/CodeFireMCP",
+            "args": []
+          }
+        }
+      }
+      ```
+    </Accordion>
+    
+    <Accordion title="Codex CLI">
+      Add this to `~/.codex/config.toml`:
+      
+      ```toml
+      [mcp_servers.codefire]
+      command = "~/Library/Application Support/CodeFire/bin/CodeFireMCP"
+      args = []
+      ```
+    </Accordion>
+    
+    <Accordion title="OpenCode">
+      Add this to `~/.opencode/config.json`:
+      
+      ```json
+      {
+        "mcpServers": {
+          "codefire": {
+            "command": "~/Library/Application Support/CodeFire/bin/CodeFireMCP",
+            "args": []
+          }
+        }
+      }
+      ```
+    </Accordion>
+    
+    <Info>
+    The MCP server binary is automatically installed to `~/Library/Application Support/CodeFire/bin/CodeFireMCP` when you first launch the app.
+    </Info>
+  </Step>
+  
+  <Step title="Configure OpenRouter API Key">
+    Open CodeFire Settings (`Cmd + ,`), navigate to the **CodeFire Engine** tab, and paste your [OpenRouter API key](https://openrouter.ai/keys).
+    
+    This powers:
+    - Built-in AI chat with full project context
+    - Semantic code search
+    - AI image generation
+    
+    All models are served through OpenRouter with a single key.
+    
+    <Warning>
+    Without an OpenRouter API key, AI-powered features like chat and semantic search will not work.
+    </Warning>
+  </Step>
+  
+  <Step title="Verify the Connection">
+    Test that everything is working:
+    
+    1. **Launch your AI CLI tool** in a project directory:
+       ```bash
+       claude code
+       # or: gemini cli
+       # or: codex
+       # or: opencode
+       ```
+    
+    2. **Ask your AI agent** to list tasks:
+       ```
+       Can you show me my current tasks?
+       ```
+    
+    3. **Check CodeFire** — you should see:
+       - Your project auto-discovered in the sidebar
+       - Live session monitoring showing the active conversation
+       - Token usage and cost tracking
+    
+    <Info>
+    If the MCP connection is working, your agent will be able to read and create tasks, access notes, and query your project structure.
+    </Info>
+  </Step>
+  
+  <Step title="Start Coding with Persistent Memory">
+    Your AI agent now has:
+    - Access to all tasks and project notes
+    - Awareness of your project structure and session history
+    - The ability to create and update tasks programmatically
+    
+    Try asking your agent to:
+    - "Create a task to refactor the authentication module"
+    - "What notes do I have for this project?"
+    - "Show me the project file tree"
+    
+    All interactions are tracked in CodeFire, creating a persistent memory layer across sessions.
+  </Step>
+</Steps>
+
+## Optional Setup
+
+<Accordion title="Gmail Integration for Email-to-Task Sync">
+  To enable automatic task creation from emails:
+  
+  1. Go to **Settings → Gmail**
+  2. Enter your Google OAuth credentials (Client ID + Client Secret)
+  3. Get these from [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials)
+  
+  Once configured, CodeFire can extract tasks from your emails automatically.
 </Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
+<Accordion title="GitHub CLI for Enhanced Git Features">
+  Install [GitHub CLI](https://cli.github.com/) to enable:
+  - PR viewing and status
+  - CI/CD status monitoring
+  - Issue tracking
+  
+  ```bash
+  brew install gh
+  gh auth login
+  ```
 </Accordion>
 
-## Next steps
-
-Now that you have your docs running, explore these key features:
+## Next Steps
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation Details" icon="gear" href="/installation">
+    Learn about system requirements, troubleshooting, and advanced setup
+  </Card>
+  
+  <Card title="Features" icon="sparkles" href="/features">
+    Explore all CodeFire features in depth
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

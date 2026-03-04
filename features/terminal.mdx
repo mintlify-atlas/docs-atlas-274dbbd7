@@ -1,0 +1,174 @@
+---
+title: Terminal
+description: Multi-tab terminal emulator with quick-launch buttons for all major AI coding CLIs
+---
+
+CodeFire includes a powerful terminal emulator (powered by SwiftTerm) embedded in every project window. No need to switch to a separate terminal app — run commands, launch agents, and manage multiple tabs without leaving CodeFire.
+
+## Multi-Tab Interface
+
+The terminal supports unlimited tabs:
+
+- Click **+** to open a new tab
+- Each tab runs its own shell session
+- Tabs stay alive even when not visible
+- Close tabs with the **×** button (or Cmd+W)
+
+<Frame>
+  <img src="/assets/screenshot-02.png" alt="Terminal with multiple tabs" />
+</Frame>
+
+### Auto-Directory Sync
+
+When you switch projects, CodeFire automatically runs `cd` in the active terminal tab to keep it in sync with the current project path.
+
+<Note>
+This means you can switch between projects and immediately run `git status` or `npm install` without manually navigating directories.
+</Note>
+
+## Quick Launch Buttons
+
+Each terminal has quick-launch buttons for all major AI coding CLIs:
+
+- **Claude Code** — `claude`
+- **Gemini CLI** — `gemini`
+- **Codex CLI** — `codex`
+- **OpenCode** — `opencode`
+
+Click a button to open a new tab with that CLI pre-loaded and ready to accept prompts.
+
+<Tip>
+CodeFire detects which CLIs are installed and only shows available buttons.
+</Tip>
+
+## Task Launcher Integration
+
+Launch tasks directly from the task board:
+
+1. Right-click a task in the Kanban board
+2. Select **Launch as Claude Session**
+3. CodeFire opens a new terminal tab and runs:
+   ```bash
+   claude "Task: [title]\n\n[description]"
+   ```
+
+The task context (title, description, attachments) is passed to Claude as the initial prompt.
+
+## Dev Tools Quick Actions
+
+The Dashboard tab includes one-click dev tools that run commands in the terminal:
+
+- **Dev** — `npm run dev` (or equivalent for your package manager)
+- **Build** — `npm run build`
+- **Test** — `npm test`
+- **Lint** — `npm run lint`
+
+CodeFire auto-detects your package manager (npm, yarn, pnpm, bun) and adjusts commands accordingly.
+
+<Frame>
+  <img src="/assets/screenshot-10.png" alt="Dev tools with quick-launch buttons" />
+</Frame>
+
+## Terminal Features
+
+### Full VT100/xterm Support
+
+Powered by SwiftTerm, the terminal supports:
+
+- Color output (ANSI escape codes)
+- Unicode characters
+- Mouse events (for apps like `vim`)
+- Scrollback buffer
+- Copy/paste (Cmd+C / Cmd+V)
+
+### Shell Sessions
+
+Each tab runs a full shell session:
+
+- Uses your default shell (`$SHELL`)
+- Loads your shell config (`.bashrc`, `.zshrc`, etc.)
+- Supports all environment variables
+- Runs in the project directory by default
+
+### Tab Management
+
+- **Cmd+T** — New tab
+- **Cmd+W** — Close current tab
+- **Cmd+Shift+[** — Previous tab
+- **Cmd+Shift+]** — Next tab
+- Click a tab to switch to it
+
+## Agent Monitoring
+
+When Claude Code (or another AI CLI) is running, CodeFire displays an **Agent Status Bar** above the terminal:
+
+- 🟢 **Active** — Agent is running
+- 🟡 **Thinking** — Agent is processing
+- 🔴 **Error** — Agent encountered an error
+
+This provides visual feedback without interrupting your workflow.
+
+<Note>
+The status bar monitors the shell's child processes to detect when an AI agent is active.
+</Note>
+
+## Copy to Clipboard
+
+CodeFire provides a global notification for copying text to the clipboard:
+
+- When you select text in the GUI (e.g., a code snippet or diff)
+- Click **Copy** or press Cmd+C
+- The text is copied to your system clipboard
+- Paste into the terminal with Cmd+V
+
+This makes it easy to move code between the GUI and terminal.
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use tabs for long-running processes">
+    Open a new tab for dev servers, watchers, or background jobs. Switch to another tab to run commands while the process runs.
+  </Accordion>
+  
+  <Accordion title="Launch agents with task context">
+    Instead of typing prompts manually, create a task with full context and launch it as a Claude session. This ensures the agent has all the details.
+  </Accordion>
+  
+  <Accordion title="Keep one tab for quick commands">
+    Reserve one tab for ad-hoc commands (git, ls, grep). Use other tabs for specific workflows (dev server, testing, agent sessions).
+  </Accordion>
+  
+  <Accordion title="Use quick-launch buttons for consistency">
+    Quick-launch buttons ensure you're using the right CLI with the right flags. Avoid typos by clicking instead of typing.
+  </Accordion>
+</AccordionGroup>
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| Cmd+T | New tab |
+| Cmd+W | Close tab |
+| Cmd+Shift+[ | Previous tab |
+| Cmd+Shift+] | Next tab |
+| Cmd+C | Copy selected text |
+| Cmd+V | Paste |
+| Cmd+K | Clear screen |
+| Cmd+L | Clear scrollback |
+
+## Related Features
+
+<CardGroup cols={2}>
+  <Card title="Project Management" icon="folder-open" href="/features/project-management">
+    Each project window has its own terminal panel
+  </Card>
+  <Card title="Task Tracking" icon="list-check" href="/features/task-tracking">
+    Launch tasks as Claude sessions from the task board
+  </Card>
+  <Card title="Session Monitoring" icon="chart-line" href="/features/session-monitoring">
+    Monitor active sessions while running in the terminal
+  </Card>
+  <Card title="Git Integration" icon="code-branch" href="/features/git-integration">
+    Run git commands directly in the terminal
+  </Card>
+</CardGroup>

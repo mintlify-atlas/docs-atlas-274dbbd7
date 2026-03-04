@@ -1,0 +1,464 @@
+---
+title: Workflows
+description: Common workflows and best practices for using CodeFire with AI agents
+---
+
+CodeFire is designed to give your AI coding agent persistent memory and context awareness. This guide covers common workflows and tips for effective collaboration.
+
+## Core Workflows
+
+### Code Review Workflow
+
+Use the task launcher to spin up a code review agent.
+
+<Steps>
+
+### Open the Project
+
+Click the project in CodeFire's home view to open the project window.
+
+### Click Code Review
+
+In the **Task Launcher** panel (Dashboard tab), click the **Code Review** preset.
+
+### Review Generated
+
+CodeFire opens a new terminal tab and starts a Claude Code session with the prompt:
+```
+Review the recent code changes in this project. Look for bugs, 
+security issues, and suggest improvements. Focus on the most 
+recently modified files.
+```
+
+### Monitor Session
+
+Switch to the **Sessions** tab to watch:
+- Token usage (input/output/cache)
+- Cost tracking (real-time)
+- Files touched
+- Tools invoked
+
+### Review Results
+
+Once the agent finishes:
+1. Check the **Activity Feed** for a summary
+2. Review suggested changes in the terminal
+3. Session is automatically saved to history
+
+</Steps>
+
+**Pro tip:** Create a task called "Code Review" in the planner to track review findings. The agent can add notes to the task via MCP.
+
+---
+
+### Debugging Workflow
+
+When you encounter a bug, use the Debug preset to investigate.
+
+<Steps>
+
+### Create a Task
+
+In the **Planner** tab, create a task:
+- **Title:** "Fix login redirect bug"
+- **Description:** Paste error logs or reproduction steps
+- **Priority:** High
+
+### Launch Debug Agent
+
+Click the **Debug** preset in the Task Launcher. The agent sees the task via MCP and knows what to investigate.
+
+### Agent Investigates
+
+The agent:
+1. Reads the task description (via `codefire_tasks_list`)
+2. Searches the codebase for relevant files
+3. Analyzes error-prone patterns
+4. Suggests fixes
+
+### Update Task
+
+As you implement fixes:
+1. Move the task to **In Progress**
+2. Add notes with findings
+3. Move to **Done** when resolved
+
+### Review Session
+
+Check the **Sessions** tab to see:
+- Total cost of the debugging session
+- Which files the agent examined
+- Tools used (e.g., grep, read, edit)
+
+</Steps>
+
+**Pro tip:** Pin notes about tricky bugs so future agents (or you) can reference them.
+
+---
+
+### Writing Tests Workflow
+
+Generate test coverage for critical business logic.
+
+<Steps>
+
+### Identify Untested Code
+
+Run your test coverage tool:
+```bash
+npm run test:coverage
+```
+
+Note which files have low coverage.
+
+### Launch Test Agent
+
+Click the **Write Tests** preset. The agent prompts:
+```
+Analyze the codebase and write tests for any untested or 
+under-tested code. Focus on critical business logic and edge cases.
+```
+
+### Guide the Agent
+
+If needed, provide additional context:
+```
+Focus on src/auth/login.ts — it has 0% coverage.
+```
+
+The agent will:
+1. Read the file
+2. Identify edge cases
+3. Generate test cases
+4. Write tests using your project's test framework
+
+### Run Tests
+
+After the agent finishes:
+```bash
+npm test
+```
+
+Verify all tests pass.
+
+### Track Coverage
+
+Create a task: "Increase test coverage to 80%". Update it as you add tests.
+
+</Steps>
+
+**Pro tip:** Use the **Sessions** tab to see which files the agent tested. Add a note for future reference.
+
+---
+
+### Refactoring Workflow
+
+Improve code quality without changing behavior.
+
+<Steps>
+
+### Create a Refactoring Task
+
+In the **Planner**, create:
+- **Title:** "Refactor user service"
+- **Description:** "Extract database logic into repository pattern"
+
+### Launch Refactor Agent
+
+Click the **Refactor** preset. The agent sees your task and understands the goal.
+
+### Review Changes
+
+The agent will:
+1. Identify duplication
+2. Suggest design improvements
+3. Refactor code incrementally
+4. Run tests after each change
+
+### Verify No Regressions
+
+Run tests and ensure behavior is unchanged:
+```bash
+npm test
+```
+
+### Commit Changes
+
+Commit the refactor incrementally:
+```bash
+git add .
+git commit -m "Refactor: Extract user repository"
+```
+
+CodeFire tracks the commit in the **GitHub** tab.
+
+</Steps>
+
+**Pro tip:** Use the **Sessions** tab to estimate refactoring time and cost for future projects.
+
+---
+
+## Using the Task Launcher
+
+The **Task Launcher** provides one-click access to common workflows.
+
+### Available Presets
+
+| Preset | Icon | Use Case |
+|--------|------|----------|
+| **Code Review** | 👁️ | Review recent changes for bugs and improvements |
+| **Write Tests** | ✅ | Generate test coverage for untested code |
+| **Debug** | 🐛 | Investigate bugs and error-prone patterns |
+| **Refactor** | 🔄 | Improve code quality and reduce duplication |
+| **Documentation** | 📄 | Add or improve documentation and comments |
+| **Security Audit** | 🔒 | Check for vulnerabilities and security issues |
+
+### Custom Prompts
+
+For one-off tasks, use the **Custom prompt** field:
+
+**Examples:**
+- "Add dark mode support to the settings page"
+- "Optimize the database query in user-service.ts"
+- "Write a migration script to add a new column to users table"
+
+Press Enter or click the arrow to launch.
+
+---
+
+## Managing Sessions and Costs
+
+CodeFire tracks every Claude Code session with detailed cost and usage data.
+
+### Viewing Session History
+
+1. Click the **Sessions** tab
+2. Browse all past sessions for the project
+3. Click a session to see:
+   - Token usage (input, output, cache)
+   - Cost breakdown (by token type)
+   - Files changed
+   - Tools invoked
+   - Message count
+
+### Live Session Monitoring
+
+When a Claude Code session is active:
+1. Switch to the **Sessions** tab
+2. CodeFire displays a **Live Activity Feed**:
+   - Real-time token usage
+   - Running cost tracker
+   - Files being read/written
+   - Tools invoked (bash, read, edit, etc.)
+
+### Cost Tracking
+
+CodeFire calculates costs based on Anthropic's pricing:
+- **Input tokens:** $3 per million
+- **Output tokens:** $15 per million
+- **Cache creation:** $3.75 per million
+- **Cache read:** $0.30 per million
+
+**Per-project costs:**
+The **Dashboard** tab shows total cost across all sessions for the project.
+
+**Global costs:**
+The home view shows total cost across all projects.
+
+### Reducing Costs
+
+**Use prompt caching:**
+Claude Code automatically caches project context. Subsequent sessions reuse cached tokens (cheaper).
+
+**Be specific:**
+Provide clear, focused prompts to reduce unnecessary tool invocations.
+
+**Monitor token usage:**
+If a session is using excessive tokens, cancel it (Ctrl+C) and refine your prompt.
+
+**Batch tasks:**
+Instead of launching multiple sessions, combine related tasks into one prompt:
+```
+1. Fix the login bug in auth.ts
+2. Add tests for the login flow
+3. Update the README with new auth docs
+```
+
+---
+
+## Dev Tools
+
+CodeFire auto-detects your project's package manager and provides quick-launch buttons.
+
+### Auto-Detected Commands
+
+CodeFire detects:
+- **npm** (package.json + package-lock.json)
+- **yarn** (package.json + yarn.lock)
+- **pnpm** (package.json + pnpm-lock.yaml)
+- **bun** (package.json + bun.lockb)
+- **pip** (requirements.txt)
+- **poetry** (pyproject.toml)
+- **cargo** (Cargo.toml)
+
+### Quick-Launch Buttons
+
+In the **Dashboard** tab, you'll see buttons for:
+- **Dev** — Start dev server (`npm run dev`, `cargo run`, etc.)
+- **Build** — Build the project (`npm run build`, `cargo build`)
+- **Test** — Run tests (`npm test`, `pytest`, etc.)
+- **Lint** — Run linter (`npm run lint`, `cargo clippy`)
+
+Click any button to launch the command in a new terminal tab.
+
+---
+
+## Tips for Effective AI Collaboration
+
+### 1. Use Tasks as Context
+
+Create tasks before launching agents. The agent can read tasks via MCP and understand what you're working on.
+
+**Example:**
+- Task: "Add user profile page"
+- Agent prompt: "Implement the user profile page task"
+- Agent reads the task, sees requirements, and implements the feature.
+
+### 2. Pin Important Notes
+
+Use the **Notes** tab to store:
+- Architecture decisions
+- Tricky bug fixes
+- API design patterns
+- Deployment checklists
+
+Pinned notes are prioritized in context when the agent searches.
+
+### 3. Review Session History
+
+Before starting a new session, check **Sessions** to see:
+- What the previous session did
+- Which files were changed
+- Whether tests were run
+
+This avoids duplicate work.
+
+### 4. Use the MCP Server
+
+The agent can:
+- List tasks (`codefire_tasks_list`)
+- Create tasks (`codefire_tasks_create`)
+- Update task status (`codefire_tasks_update`)
+- Search notes (`codefire_notes_search`)
+- Read codebase profile (`codefire_codebase_profile`)
+
+Encourage the agent to use these tools:
+```
+Before implementing, check the existing tasks to see if 
+this feature is already planned.
+```
+
+### 5. Monitor Live Sessions
+
+Keep the **Sessions** tab visible during long-running tasks. If token usage spikes unexpectedly:
+- The agent may be stuck in a loop
+- The prompt may be too broad
+- Cancel and refine
+
+### 6. Batch Related Tasks
+
+Instead of launching separate sessions for:
+- Write feature
+- Write tests
+- Update docs
+
+Combine into one session:
+```
+1. Implement user profile page
+2. Add tests for profile page
+3. Update README with profile page docs
+```
+
+This reduces overhead and improves context reuse.
+
+### 7. Use Custom Prompts for Specific Goals
+
+Presets are great for common tasks, but custom prompts give you full control:
+
+**Specific file:**
+```
+Optimize the search query in src/services/search.ts
+```
+
+**Specific framework:**
+```
+Refactor the React components to use TypeScript strict mode
+```
+
+**Specific constraint:**
+```
+Add error handling to the API routes without changing the response format
+```
+
+---
+
+## Advanced Workflows
+
+### Multi-Session Projects
+
+For large features, break work into multiple sessions:
+
+**Session 1: Research**
+```
+Analyze the codebase and propose an architecture for the 
+user notification system.
+```
+
+**Session 2: Implementation**
+```
+Implement the notification system based on the architecture 
+from the previous session.
+```
+
+**Session 3: Testing**
+```
+Write comprehensive tests for the notification system.
+```
+
+CodeFire tracks all sessions, so you can reference past work.
+
+### Email-to-Task-to-Agent
+
+1. **Email arrives** — Client requests a feature via email
+2. **Auto-task created** — CodeFire creates a task from the email (via Gmail integration)
+3. **Launch agent** — Click the task, then launch a custom prompt:
+   ```
+   Implement the feature described in task #42
+   ```
+4. **Agent completes** — Task is moved to Done, client is notified
+
+This creates a fully automated workflow from request to completion.
+
+### PR Review Workflow
+
+1. **PR created** — Developer opens a PR on GitHub
+2. **CodeFire detects** — GitHub tab shows the PR
+3. **Launch review agent** — Custom prompt:
+   ```
+   Review PR #123 and suggest improvements
+   ```
+4. **Agent reviews** — Comments on code quality, tests, etc.
+5. **Merge** — Once approved, merge via `gh`
+
+---
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="CLI Integration" icon="terminal" href="/guides/cli-integration">
+    Set up your AI coding CLI
+  </Card>
+  <Card title="MCP Server" icon="plug" href="/mcp/overview">
+    Learn about MCP tools
+  </Card>
+</CardGroup>

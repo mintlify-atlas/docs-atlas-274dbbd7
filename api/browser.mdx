@@ -1,0 +1,611 @@
+---
+title: "Browser API"
+description: "Control and interact with web pages through CodeFire's integrated browser"
+---
+
+<Note>
+All browser tools require CodeFire to be running. Interactive tools (click, type, etc.) require the browser tab to be visible.
+</Note>
+
+## Navigation
+
+### browser_navigate
+
+Navigate the browser to a URL. Opens a new tab if none are open. Waits for page load to complete.
+
+<ParamField path="url" type="string" required>
+  URL to navigate to
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_navigate",
+  "arguments": {
+    "url": "https://example.com"
+  }
+}
+```
+
+---
+
+## Page Inspection
+
+### browser_snapshot
+
+Get the accessibility tree of the current page as compact structured text. Returns ARIA roles, labels, and interactive element refs. This is the primary tool for understanding page content and structure.
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+<ParamField path="max_size" type="integer">
+  Maximum response size in bytes (default: 102400 = 100KB). Set to 0 for unlimited. Large pages may be truncated with a hint to use browser_extract.
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_snapshot",
+  "arguments": {
+    "max_size": 200000
+  }
+}
+```
+
+### browser_extract
+
+Extract text content from a page element using a CSS selector. Returns the text content of the first matching element.
+
+<ParamField path="selector" type="string" required>
+  CSS selector to find the element
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_extract",
+  "arguments": {
+    "selector": "article.main-content"
+  }
+}
+```
+
+### browser_screenshot
+
+Take a PNG screenshot of the current page. Returns the file path so you can read the image.
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_screenshot",
+  "arguments": {}
+}
+```
+
+### browser_console_logs
+
+Get JavaScript console log entries (log, warn, error, info) from a browser tab. Useful for debugging web applications.
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+<ParamField path="level" type="string">
+  Filter by level: `log`, `warn`, `error`, or `info`
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_console_logs",
+  "arguments": {
+    "level": "error"
+  }
+}
+```
+
+---
+
+## Tab Management
+
+### browser_list_tabs
+
+List all open browser tabs with their URLs, titles, and loading state.
+
+**Example:**
+```json
+{
+  "name": "browser_list_tabs",
+  "arguments": {}
+}
+```
+
+### browser_tab_open
+
+Open a new browser tab. Optionally navigate to a URL.
+
+<ParamField path="url" type="string">
+  URL to navigate to (optional)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_tab_open",
+  "arguments": {
+    "url": "https://example.com"
+  }
+}
+```
+
+### browser_tab_close
+
+Close a browser tab by its ID.
+
+<ParamField path="tab_id" type="string" required>
+  ID of the tab to close
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_tab_close",
+  "arguments": {
+    "tab_id": "tab-123"
+  }
+}
+```
+
+### browser_tab_switch
+
+Switch the active browser tab to the specified tab.
+
+<ParamField path="tab_id" type="string" required>
+  ID of the tab to switch to
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_tab_switch",
+  "arguments": {
+    "tab_id": "tab-123"
+  }
+}
+```
+
+---
+
+## Interactions
+
+### browser_click
+
+Click an element by its ref from browser_snapshot. Automatically scrolls into view first.
+
+<ParamField path="ref" type="string" required>
+  Element ref from browser_snapshot (e.g. 'e5')
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_click",
+  "arguments": {
+    "ref": "e12"
+  }
+}
+```
+
+### browser_type
+
+Type text into an input or textarea element by ref. Clears existing content by default. Works with React and other framework-controlled inputs.
+
+<ParamField path="ref" type="string" required>
+  Element ref from browser_snapshot
+</ParamField>
+
+<ParamField path="text" type="string" required>
+  Text to type
+</ParamField>
+
+<ParamField path="clear" type="boolean">
+  Clear existing content first (default: true)
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_type",
+  "arguments": {
+    "ref": "e8",
+    "text": "hello@example.com"
+  }
+}
+```
+
+### browser_select
+
+Select an option from a `<select>` dropdown by value or visible label text. On mismatch, returns all available options.
+
+<ParamField path="ref" type="string" required>
+  Element ref of the select element
+</ParamField>
+
+<ParamField path="value" type="string">
+  Option value to select
+</ParamField>
+
+<ParamField path="label" type="string">
+  Option visible text to select (alternative to value)
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_select",
+  "arguments": {
+    "ref": "e15",
+    "label": "United States"
+  }
+}
+```
+
+### browser_scroll
+
+Scroll the page by direction/amount, or scroll a specific element into view. Returns scroll position info.
+
+<ParamField path="ref" type="string">
+  Scroll this element into view (overrides direction/amount)
+</ParamField>
+
+<ParamField path="direction" type="string">
+  Scroll direction: `up`, `down`, `top`, or `bottom`
+</ParamField>
+
+<ParamField path="amount" type="integer">
+  Pixels to scroll (default: 500, ignored for top/bottom)
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_scroll",
+  "arguments": {
+    "direction": "down",
+    "amount": 1000
+  }
+}
+```
+
+### browser_wait
+
+Wait for an element to appear on the page. Use after clicking something that triggers async loading. Accepts ref or CSS selector. Returns found status, not an error on timeout.
+
+<ParamField path="ref" type="string">
+  Wait for element with this ref to exist
+</ParamField>
+
+<ParamField path="selector" type="string">
+  CSS selector to wait for (use when element has no ref yet)
+</ParamField>
+
+<ParamField path="timeout" type="integer">
+  Max seconds to wait (default: 5, max: 15)
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_wait",
+  "arguments": {
+    "selector": ".loading-complete",
+    "timeout": 10
+  }
+}
+```
+
+### browser_press
+
+Press a key or key combination. Targets a specific element by ref, or the currently focused element if no ref is provided.
+
+<ParamField path="key" type="string" required>
+  Key to press: Enter, Tab, Escape, Backspace, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Space, Delete, Home, End, PageUp, PageDown, or any single character
+</ParamField>
+
+<ParamField path="modifiers" type="array">
+  Modifier keys to hold: `shift`, `ctrl`, `alt`, `meta`
+</ParamField>
+
+<ParamField path="ref" type="string">
+  Element ref to target (defaults to currently focused element)
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_press",
+  "arguments": {
+    "key": "Enter"
+  }
+}
+```
+
+### browser_hover
+
+Hover over an element by ref. Dispatches mouseenter and mouseover events. Useful for dropdown menus, tooltips, and hover-state UI.
+
+<ParamField path="ref" type="string" required>
+  Element ref from browser_snapshot
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_hover",
+  "arguments": {
+    "ref": "e20"
+  }
+}
+```
+
+---
+
+## Advanced Interactions
+
+### browser_upload
+
+Set a file on an `<input type='file'>` element. Reads the file from disk, encodes it, and assigns it to the input.
+
+<ParamField path="ref" type="string" required>
+  Element ref of the file input from browser_snapshot
+</ParamField>
+
+<ParamField path="path" type="string" required>
+  Absolute path to the file on disk
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_upload",
+  "arguments": {
+    "ref": "e10",
+    "path": "/Users/dev/documents/resume.pdf"
+  }
+}
+```
+
+### browser_drag
+
+Drag an element to a target element using HTML5 drag and drop events.
+
+<ParamField path="from_ref" type="string" required>
+  Ref of the element to drag
+</ParamField>
+
+<ParamField path="to_ref" type="string" required>
+  Ref of the drop target element
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_drag",
+  "arguments": {
+    "from_ref": "e5",
+    "to_ref": "e18"
+  }
+}
+```
+
+### browser_iframe
+
+Switch execution context to an iframe for subsequent commands (snapshot, click, type, etc.), or back to the main frame. Only same-origin iframes are accessible.
+
+<ParamField path="ref" type="string">
+  Ref of the iframe element to enter. Omit to return to main frame.
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_iframe",
+  "arguments": {
+    "ref": "e7"
+  }
+}
+```
+
+### browser_eval
+
+Execute JavaScript on the page and return the result. Use 'return' to return values and 'await' for promises.
+
+<ParamField path="expression" type="string" required>
+  JavaScript to evaluate. Use 'return' to return a value (e.g. 'return document.title')
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_eval",
+  "arguments": {
+    "expression": "return document.querySelectorAll('img').length"
+  }
+}
+```
+
+---
+
+## Session & Storage
+
+### browser_clear_session
+
+Clear browsing data (cookies, cache, localStorage). Useful for resetting login state or testing fresh page loads.
+
+<ParamField path="types" type="array">
+  Data types to clear: `cookies`, `cache`, `localStorage`, or `all` (default: all)
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_clear_session",
+  "arguments": {
+    "types": ["cookies", "localStorage"]
+  }
+}
+```
+
+### browser_get_cookies
+
+Get cookies for the current page, including httpOnly cookies not visible to JavaScript.
+
+<ParamField path="domain" type="string">
+  Filter cookies by domain substring (e.g. 'example.com')
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_get_cookies",
+  "arguments": {
+    "domain": "example.com"
+  }
+}
+```
+
+### browser_set_cookie
+
+Set a cookie on the current page. Useful for testing auth flows or setting feature flags.
+
+<ParamField path="name" type="string" required>
+  Cookie name
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  Cookie value
+</ParamField>
+
+<ParamField path="domain" type="string">
+  Cookie domain (defaults to current page domain)
+</ParamField>
+
+<ParamField path="path" type="string">
+  Cookie path (defaults to '/')
+</ParamField>
+
+<ParamField path="max_age" type="integer">
+  Max age in seconds
+</ParamField>
+
+<ParamField path="secure" type="boolean">
+  Secure flag
+</ParamField>
+
+<ParamField path="same_site" type="string">
+  SameSite attribute: `Strict`, `Lax`, or `None`
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_set_cookie",
+  "arguments": {
+    "name": "session_token",
+    "value": "abc123",
+    "max_age": 3600
+  }
+}
+```
+
+### browser_get_storage
+
+Read localStorage or sessionStorage contents. Returns item count, key-value pairs, and total size in bytes.
+
+<ParamField path="type" type="string" required>
+  Which storage to read: `localStorage` or `sessionStorage`
+</ParamField>
+
+<ParamField path="prefix" type="string">
+  Only return keys starting with this prefix
+</ParamField>
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "browser_get_storage",
+  "arguments": {
+    "type": "localStorage",
+    "prefix": "user_"
+  }
+}
+```

@@ -1,0 +1,100 @@
+---
+title: Introduction
+description: Learn about CodeFire, a native macOS companion app that provides persistent memory, project management, and task tracking for AI coding agents.
+---
+
+## What is CodeFire?
+
+CodeFire is a native macOS companion app for AI coding agents like Claude Code, Gemini CLI, Codex CLI, and OpenCode. It solves a fundamental problem: **your AI coding agent forgets everything between sessions**.
+
+CodeFire creates a persistent memory layer that auto-discovers your projects, tracks tasks and sessions, monitors live coding activity, and exposes project data back to your AI via MCP — creating a feedback loop where your agent knows what you're working on and can act on it.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Project Management" icon="folder-tree">
+    Auto-discovers Claude Code projects from `~/.claude/projects/`. Each project opens in its own window with an integrated terminal and tabbed GUI panel.
+  </Card>
+  
+  <Card title="Task Tracking" icon="list-check">
+    Drag-and-drop Kanban board (Todo / In Progress / Done) with priority levels, labels, notes, and full task history. Tasks can be created manually, from emails, or programmatically via MCP.
+  </Card>
+  
+  <Card title="Live Session Monitoring" icon="chart-line">
+    Real-time mission control for active coding sessions. Track token usage, costs, tools invoked, files touched, and a live activity feed.
+  </Card>
+  
+  <Card title="Session History" icon="clock-rotate-left">
+    Browse past conversations, review tool usage patterns, and track costs over time with full session parsing and indexing.
+  </Card>
+  
+  <Card title="Built-in Terminal" icon="terminal">
+    Tabbed terminal emulator (SwiftTerm) embedded in each project window. Launch sessions, run commands, manage multiple tabs.
+  </Card>
+  
+  <Card title="GitHub & Git Integration" icon="code-branch">
+    View commits, staged changes, diffs, open PRs, and CI status without leaving the app.
+  </Card>
+  
+  <Card title="Notes & Context" icon="note-sticky">
+    Per-project and global notes with rich editing, pinning, and search to persist context between sessions.
+  </Card>
+  
+  <Card title="AI-Powered Features" icon="sparkles">
+    Built-in AI chat, semantic code search, and image generation powered by OpenRouter.
+  </Card>
+</CardGroup>
+
+## MCP Server Integration
+
+CodeFire includes a companion MCP server (`CodeFireMCP`) that exposes your project data to any AI coding tool. When configured, your agent can:
+
+- List and manage tasks (create, update status, add notes)
+- Read project notes and search across them
+- Access the codebase profile and file tree
+- Query session history
+- Navigate and interact with web pages
+- Generate images
+
+<Info>
+This creates a powerful feedback loop: you manage work in CodeFire, and your AI has full awareness of that work during coding sessions.
+</Info>
+
+## Architecture
+
+CodeFire is built with Swift Package Manager and consists of two executable targets:
+
+| Target | Description |
+|--------|-------------|
+| `CodeFire` | Main GUI app — SwiftUI + AppKit, no Xcode project needed |
+| `CodeFireMCP` | Standalone MCP server binary, communicates via stdio |
+
+### Key Dependencies
+
+- **GRDB.swift** — SQLite database shared between app and MCP server
+- **SwiftTerm** — Terminal emulator
+- **WhisperKit** — Speech recognition capabilities
+
+<Note>
+No Electron. No web views (except the built-in browser). No node_modules. The entire app is approximately 16MB.
+</Note>
+
+### Data Storage
+
+All data lives in a single SQLite database at `~/Library/Application Support/CodeFire/codefire.db`, shared by both the GUI app and the MCP server.
+
+## Requirements
+
+- **macOS 14.0 (Sonoma) or later**
+- One or more supported CLI tools:
+  - [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
+  - [Gemini CLI](https://github.com/google-gemini/gemini-cli)
+  - [Codex CLI](https://github.com/openai/codex)
+  - [OpenCode](https://github.com/sst/opencode)
+- **GitHub CLI** (`gh`) for GitHub integration (optional)
+
+## Next Steps
+
+<Card title="Quick Start" icon="rocket" href="/quickstart">
+  Get CodeFire up and running in minutes
+</Card>
