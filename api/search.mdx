@@ -1,0 +1,156 @@
+---
+title: "Search API"
+description: "Semantic code search and context retrieval tools"
+---
+
+<Note>
+Semantic search requires the project to be indexed. CodeFire automatically indexes projects in the background when they are opened.
+</Note>
+
+## context_search
+
+Perform semantic code search across the current project. Finds functions, classes, documentation, and git history matching a natural language query using hybrid vector similarity and keyword search.
+
+<ParamField path="query" type="string" required>
+  Natural language description of what you're looking for in the codebase
+</ParamField>
+
+<ParamField path="limit" type="integer">
+  Maximum results to return (default: 10, max: 30)
+</ParamField>
+
+<ParamField path="types" type="array">
+  Filter by chunk type. Available types: `function`, `class`, `block`, `doc`, `commit`
+  
+  Omit to search all types.
+</ParamField>
+
+**Returns:**
+Array of matching code chunks with:
+
+<ResponseField name="chunk_id" type="integer">
+  Unique chunk identifier
+</ResponseField>
+
+<ResponseField name="type" type="string">
+  Chunk type: `function`, `class`, `block`, `doc`, or `commit`
+</ResponseField>
+
+<ResponseField name="file_path" type="string">
+  Relative path to the file containing this chunk
+</ResponseField>
+
+<ResponseField name="start_line" type="integer">
+  Starting line number in the file
+</ResponseField>
+
+<ResponseField name="end_line" type="integer">
+  Ending line number in the file
+</ResponseField>
+
+<ResponseField name="content" type="string">
+  The actual code or text content
+</ResponseField>
+
+<ResponseField name="name" type="string | null">
+  Function or class name if applicable
+</ResponseField>
+
+<ResponseField name="signature" type="string | null">
+  Function signature or class declaration
+</ResponseField>
+
+<ResponseField name="score" type="number">
+  Relevance score (higher is better)
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "context_search",
+  "arguments": {
+    "query": "authentication middleware that validates JWT tokens",
+    "limit": 5,
+    "types": ["function", "class"]
+  }
+}
+```
+
+**Response:**
+```json
+[
+  {
+    "chunk_id": 1234,
+    "type": "function",
+    "file_path": "src/middleware/auth.ts",
+    "start_line": 15,
+    "end_line": 42,
+    "content": "export function validateJWT(token: string): User | null {\n  // ...\n}",
+    "name": "validateJWT",
+    "signature": "function validateJWT(token: string): User | null",
+    "score": 0.92
+  }
+]
+```
+
+---
+
+## How Semantic Search Works
+
+CodeFire's semantic search uses a hybrid approach:
+
+1. **Vector Embeddings**: Code is embedded using OpenAI's text-embedding-3-small model
+2. **Keyword Matching**: Traditional full-text search for exact matches
+3. **Hybrid Ranking**: Results are ranked by combining similarity scores and keyword relevance
+
+### Indexed Content
+
+CodeFire indexes:
+- **Functions**: Function definitions and their bodies
+- **Classes**: Class declarations and methods
+- **Blocks**: Significant code blocks (loops, conditionals, etc.)
+- **Documentation**: Comments, docstrings, README files, markdown docs
+- **Commits**: Git commit messages and diffs
+
+### Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use natural language queries">
+    Instead of: "JWT auth middleware"
+    
+    Try: "middleware that checks if the user is authenticated using JWT tokens"
+  </Accordion>
+
+  <Accordion title="Be specific about context">
+    Instead of: "database query"
+    
+    Try: "function that queries the users table to find users by email address"
+  </Accordion>
+
+  <Accordion title="Filter by type when appropriate">
+    If you're looking for a specific function, use `types: ["function"]` to exclude classes and documentation.
+  </Accordion>
+
+  <Accordion title="Iterate on queries">
+    If results aren't relevant, rephrase your query with more context or different terminology.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Notes
+
+- Requires project indexing (automatic when project is opened)
+- Uses OpenAI embeddings via OpenRouter API
+- Search is project-scoped (searches current project only)
+- Index updates incrementally as files change
+- Large projects may take several minutes to index initially
+
+<CardGroup cols={2}>
+  <Card title="MCP Integration" icon="plug" href="/mcp/integration">
+    Learn how to use semantic search in AI workflows
+  </Card>
+  <Card title="Project Management" icon="folder-tree" href="/features/project-management">
+    How CodeFire manages and indexes projects
+  </Card>
+</CardGroup>

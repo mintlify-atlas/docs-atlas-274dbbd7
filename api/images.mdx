@@ -1,0 +1,201 @@
+---
+title: "Images API"
+description: "Generate and manage AI-generated images through the CodeFire MCP server"
+---
+
+<Note>
+Image generation requires an OpenRouter API key configured in **Settings → CodeFire Engine**. Images are saved to the project's assets/generated/ directory.
+</Note>
+
+## generate_image
+
+Generate an image from a text prompt using AI (Google Gemini 3.1 Flash). Returns the file path of the generated image.
+
+<ParamField path="prompt" type="string" required>
+  Text description of the image to generate
+</ParamField>
+
+<ParamField path="aspect_ratio" type="string">
+  Aspect ratio: `1:1`, `16:9`, `9:16`, `4:3`, `3:2` (default: `1:1`)
+</ParamField>
+
+<ParamField path="size" type="string">
+  Resolution: `1K`, `2K`, `4K` (default: `1K`)
+</ParamField>
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+**Returns:**
+<ResponseField name="file_path" type="string">
+  Absolute path to the generated image file
+</ResponseField>
+
+<ResponseField name="prompt" type="string">
+  The prompt that was used
+</ResponseField>
+
+<ResponseField name="image_id" type="integer">
+  Database ID of the generated image
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "generate_image",
+  "arguments": {
+    "prompt": "A futuristic coding workspace with holographic displays",
+    "aspect_ratio": "16:9",
+    "size": "2K"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "file_path": "/Users/you/projects/my-app/assets/generated/image-1234567890.png",
+  "prompt": "A futuristic coding workspace with holographic displays",
+  "image_id": 42
+}
+```
+
+---
+
+## edit_image
+
+Edit an existing image with text instructions using AI. Provide the file path of the source image and editing instructions.
+
+<ParamField path="image_path" type="string" required>
+  Absolute file path of the image to edit
+</ParamField>
+
+<ParamField path="prompt" type="string" required>
+  Editing instructions (e.g., "make the background blue", "add a shadow")
+</ParamField>
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+**Returns:**
+<ResponseField name="file_path" type="string">
+  Absolute path to the edited image file
+</ResponseField>
+
+<ResponseField name="parent_image_id" type="integer">
+  ID of the source image
+</ResponseField>
+
+<ResponseField name="image_id" type="integer">
+  Database ID of the new edited image
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "edit_image",
+  "arguments": {
+    "image_path": "/Users/you/projects/my-app/assets/generated/image-1234567890.png",
+    "prompt": "make the holographic displays glow brighter"
+  }
+}
+```
+
+---
+
+## list_images
+
+List all generated images for a project, ordered by most recent first.
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+<ParamField path="limit" type="integer">
+  Maximum number of images to return (default: 20)
+</ParamField>
+
+**Returns:**
+Array of image objects with:
+
+<ResponseField name="id" type="integer">
+  Image database ID
+</ResponseField>
+
+<ResponseField name="prompt" type="string">
+  Prompt used to generate the image
+</ResponseField>
+
+<ResponseField name="file_path" type="string">
+  Absolute path to the image file
+</ResponseField>
+
+<ResponseField name="aspect_ratio" type="string">
+  Aspect ratio (e.g., "16:9")
+</ResponseField>
+
+<ResponseField name="size" type="string">
+  Resolution (e.g., "2K")
+</ResponseField>
+
+<ResponseField name="parent_image_id" type="integer | null">
+  ID of parent image if this was an edit
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 timestamp
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "list_images",
+  "arguments": {
+    "limit": 10
+  }
+}
+```
+
+---
+
+## get_image
+
+Get detailed information about a specific generated image.
+
+<ParamField path="image_id" type="integer" required>
+  Image database ID
+</ParamField>
+
+**Returns:**
+Full image object with all metadata including prompt, file path, dimensions, parent image ID, and creation timestamp.
+
+**Example:**
+```json
+{
+  "name": "get_image",
+  "arguments": {
+    "image_id": 42
+  }
+}
+```
+
+---
+
+## Notes
+
+- Images are saved to `<project-path>/assets/generated/`
+- Requires OpenRouter API key in **Settings → CodeFire Engine**
+- Model used: `google/gemini-3.1-flash-image-preview`
+- Edited images maintain a link to their parent via `parent_image_id`
+- All image operations are project-scoped
+
+<CardGroup cols={2}>
+  <Card title="Image Studio" icon="palette" href="/features/image-generation">
+    Learn about the GUI image generation features
+  </Card>
+  <Card title="MCP Integration" icon="plug" href="/mcp/integration">
+    See how to use images in AI workflows
+  </Card>
+</CardGroup>

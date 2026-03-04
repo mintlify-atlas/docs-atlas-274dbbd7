@@ -79,7 +79,10 @@
               "api/notes",
               "api/browser",
               "api/git",
-              "api/clients"
+              "api/clients",
+              "api/images",
+              "api/search",
+              "api/environment"
             ]
           }
         ]

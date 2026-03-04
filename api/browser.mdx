@@ -609,3 +609,117 @@ Read localStorage or sessionStorage contents. Returns item count, key-value pair
   }
 }
 ```
+
+---
+
+## Network Monitoring
+
+### get_network_requests
+
+Get a list of network requests made by the current page. Returns HTTP requests with method, URL, status code, and timing information.
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+<ParamField path="filter" type="string">
+  Filter requests by URL substring
+</ParamField>
+
+**Returns:**
+Array of network request objects.
+
+<ResponseField name="request_id" type="string">
+  Unique request identifier
+</ResponseField>
+
+<ResponseField name="method" type="string">
+  HTTP method (GET, POST, etc.)
+</ResponseField>
+
+<ResponseField name="url" type="string">
+  Request URL
+</ResponseField>
+
+<ResponseField name="status" type="integer">
+  HTTP status code
+</ResponseField>
+
+<ResponseField name="timestamp" type="number">
+  Request timestamp (milliseconds since epoch)
+</ResponseField>
+
+<ResponseField name="duration_ms" type="number">
+  Request duration in milliseconds
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "get_network_requests",
+  "arguments": {
+    "filter": "/api/"
+  }
+}
+```
+
+### get_request_detail
+
+Get detailed information about a specific network request including headers, body, and response data.
+
+<ParamField path="request_id" type="string" required>
+  Request ID from `get_network_requests`
+</ParamField>
+
+**Returns:**
+Detailed request object with headers, request body, response body, and timing breakdown.
+
+<ResponseField name="request_headers" type="object">
+  HTTP request headers
+</ResponseField>
+
+<ResponseField name="request_body" type="string">
+  Request body (if present)
+</ResponseField>
+
+<ResponseField name="response_headers" type="object">
+  HTTP response headers
+</ResponseField>
+
+<ResponseField name="response_body" type="string">
+  Response body (truncated if very large)
+</ResponseField>
+
+<ResponseField name="timing" type="object">
+  Detailed timing breakdown (DNS, connection, transfer, etc.)
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "get_request_detail",
+  "arguments": {
+    "request_id": "req_abc123"
+  }
+}
+```
+
+### clear_network_log
+
+Clear the network request log for the current tab. Useful for isolating requests from a specific action.
+
+<ParamField path="tab_id" type="string">
+  Tab ID (defaults to active tab)
+</ParamField>
+
+**Example:**
+```json
+{
+  "name": "clear_network_log",
+  "arguments": {}
+}
+```
+
+<Tip>
+Clear the network log before performing an action you want to monitor, then use `get_network_requests` to see only the requests from that action.
+</Tip>

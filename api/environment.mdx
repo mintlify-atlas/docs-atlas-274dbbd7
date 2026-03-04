@@ -1,0 +1,239 @@
+---
+title: "Environment API"
+description: "Detect services and manage environment variables in your project"
+---
+
+<Note>
+Environment variable values are masked by default for security. Use `show_values: true` only when necessary.
+</Note>
+
+## detect_services
+
+Detect cloud services and deployment platforms configured in the project. Scans for Firebase, Supabase, Vercel, Netlify, Docker, Railway, and AWS Amplify configurations.
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+**Returns:**
+Array of detected services with configuration details.
+
+<ResponseField name="service" type="string">
+  Service name (e.g., "Firebase", "Vercel", "Docker")
+</ResponseField>
+
+<ResponseField name="config_files" type="array">
+  List of configuration files found (e.g., `firebase.json`, `vercel.json`)
+</ResponseField>
+
+<ResponseField name="detected" type="boolean">
+  Whether the service was detected in the project
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "detect_services",
+  "arguments": {}
+}
+```
+
+**Response:**
+```json
+[
+  {
+    "service": "Vercel",
+    "config_files": ["vercel.json"],
+    "detected": true
+  },
+  {
+    "service": "Docker",
+    "config_files": ["Dockerfile", "docker-compose.yml"],
+    "detected": true
+  },
+  {
+    "service": "Firebase",
+    "config_files": [],
+    "detected": false
+  }
+]
+```
+
+---
+
+## list_env_files
+
+List all environment files (`.env`, `.env.local`, `.env.development`, etc.) in the project with variable counts.
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+**Returns:**
+Array of environment files found in the project.
+
+<ResponseField name="file_name" type="string">
+  Name of the environment file (e.g., `.env`, `.env.local`)
+</ResponseField>
+
+<ResponseField name="file_path" type="string">
+  Absolute path to the file
+</ResponseField>
+
+<ResponseField name="variable_count" type="integer">
+  Number of variables defined in the file
+</ResponseField>
+
+<ResponseField name="size_bytes" type="integer">
+  File size in bytes
+</ResponseField>
+
+**Example:**
+```json
+{
+  "name": "list_env_files",
+  "arguments": {}
+}
+```
+
+**Response:**
+```json
+[
+  {
+    "file_name": ".env",
+    "file_path": "/Users/you/projects/my-app/.env",
+    "variable_count": 12,
+    "size_bytes": 456
+  },
+  {
+    "file_name": ".env.local",
+    "file_path": "/Users/you/projects/my-app/.env.local",
+    "variable_count": 3,
+    "size_bytes": 89
+  }
+]
+```
+
+---
+
+## get_env_variables
+
+Parse and return variables from a specific environment file. Values are masked by default for security.
+
+<ParamField path="file_name" type="string" required>
+  Environment file name (e.g., `.env`, `.env.local`)
+</ParamField>
+
+<ParamField path="show_values" type="boolean">
+  Show actual values instead of masked (default: `false`)
+</ParamField>
+
+<ParamField path="project_id" type="string">
+  Project ID (auto-detected if omitted)
+</ParamField>
+
+**Returns:**
+Object mapping variable names to values (masked or plain).
+
+<ResponseField name="variables" type="object">
+  Dictionary of environment variable names to values
+</ResponseField>
+
+<ResponseField name="file_name" type="string">
+  Name of the file that was parsed
+</ResponseField>
+
+**Example (masked values):**
+```json
+{
+  "name": "get_env_variables",
+  "arguments": {
+    "file_name": ".env"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "file_name": ".env",
+  "variables": {
+    "DATABASE_URL": "***",
+    "API_KEY": "***",
+    "OPENROUTER_API_KEY": "***",
+    "DEBUG": "true",
+    "PORT": "3000"
+  }
+}
+```
+
+**Example (showing values):**
+```json
+{
+  "name": "get_env_variables",
+  "arguments": {
+    "file_name": ".env",
+    "show_values": true
+  }
+}
+```
+
+<Warning>
+Only use `show_values: true` when absolutely necessary. Environment variables often contain sensitive credentials.
+</Warning>
+
+---
+
+## Supported Services
+
+CodeFire can detect the following services:
+
+| Service | Configuration Files |
+|---------|-------------------|
+| **Firebase** | `firebase.json`, `.firebaserc` |
+| **Supabase** | `supabase/config.toml` |
+| **Vercel** | `vercel.json`, `.vercel/` |
+| **Netlify** | `netlify.toml`, `.netlify/` |
+| **Docker** | `Dockerfile`, `docker-compose.yml` |
+| **Railway** | `railway.json`, `railway.toml` |
+| **AWS Amplify** | `amplify/` directory |
+
+---
+
+## Security Best Practices
+
+<AccordionGroup>
+  <Accordion title="Always mask values by default">
+    The API masks values by default. Only request plain values when you need to use them programmatically.
+  </Accordion>
+
+  <Accordion title="Never commit .env files">
+    Environment files should be in `.gitignore`. CodeFire helps detect if they're tracked by git.
+  </Accordion>
+
+  <Accordion title="Use environment-specific files">
+    Keep production secrets in `.env.production`, development config in `.env.local`, etc.
+  </Accordion>
+
+  <Accordion title="Rotate exposed credentials">
+    If environment variables are ever committed to version control, rotate those credentials immediately.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Notes
+
+- Environment variables are project-scoped
+- Values are masked by default (shown as `***`)
+- Only `.env*` files in the project root are scanned
+- Service detection is based on config files, not running processes
+
+<CardGroup cols={2}>
+  <Card title="Project Management" icon="folder-tree" href="/features/project-management">
+    Learn about project structure and configuration
+  </Card>
+  <Card title="MCP Integration" icon="plug" href="/mcp/integration">
+    Use environment tools in AI workflows
+  </Card>
+</CardGroup>
