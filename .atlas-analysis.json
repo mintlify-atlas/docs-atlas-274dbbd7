@@ -1,0 +1,134 @@
+{
+  "projectType": "saas",
+  "projectName": "CodeFire",
+  "projectDescription": "Persistent memory and project management companion for AI coding agents on macOS",
+  "theme": "palm",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/project-management",
+              "features/task-tracking",
+              "features/session-monitoring",
+              "features/terminal",
+              "features/git-integration",
+              "features/notes",
+              "features/image-generation"
+            ]
+          },
+          {
+            "group": "MCP Server",
+            "pages": [
+              "mcp/overview",
+              "mcp/setup",
+              "mcp/tools",
+              "mcp/integration"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/cli-integration",
+              "guides/gmail-integration",
+              "guides/github-setup",
+              "guides/workflows"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "MCP Tools",
+            "pages": [
+              "api/projects",
+              "api/tasks",
+              "api/notes",
+              "api/browser",
+              "api/git",
+              "api/clients"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Project auto-discovery and management dashboard",
+    "Kanban task tracking with AI integration",
+    "Live session monitoring with cost tracking",
+    "Built-in terminal emulator with SwiftTerm",
+    "GitHub and Git integration",
+    "Per-project notes with rich editor",
+    "AI image generation studio",
+    "MCP server for AI agent integration",
+    "Gmail integration with auto-task creation",
+    "Session history and analytics"
+  ],
+  "publicApiSurface": [
+    "get_current_project",
+    "list_projects",
+    "list_tasks",
+    "get_task",
+    "create_task",
+    "update_task",
+    "add_task_note",
+    "list_task_notes",
+    "list_notes",
+    "get_note",
+    "create_note",
+    "update_note",
+    "delete_note",
+    "search_notes",
+    "list_clients",
+    "create_client",
+    "browser_navigate",
+    "browser_snapshot",
+    "browser_extract",
+    "browser_list_tabs",
+    "browser_console_logs",
+    "browser_screenshot",
+    "browser_tab_open",
+    "browser_tab_close",
+    "browser_tab_switch",
+    "browser_click",
+    "browser_type",
+    "browser_select",
+    "browser_scroll",
+    "browser_wait",
+    "browser_press",
+    "browser_eval",
+    "browser_hover",
+    "browser_upload",
+    "browser_drag",
+    "browser_iframe",
+    "browser_clear_session",
+    "browser_get_cookies",
+    "browser_get_storage",
+    "browser_set_cookie",
+    "git_status",
+    "git_diff",
+    "git_log",
+    "git_stage",
+    "git_unstage",
+    "git_commit",
+    "get_network_requests",
+    "get_request_detail"
+  ]
+}
